@@ -1,0 +1,50 @@
+{
+  "skill_name": "standing-video-finish",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "立绘视频我在 dashboard 批完了，把批准的装进游戏",
+      "expected_output": "finish.py show 列出每一段的判定；finish.py run 对已批准未抠像的段抠像、写 frames_path、装进正式游戏，已完成的跳过；Godot 导入后自动检查全过；汇报里给出进游戏的命令，画面由用户自己看",
+      "files": [],
+      "expectations": [
+        "先跑 finish.py show 并把汇总复述给用户（抠像后装 / 待装 / 已完成 / 摘掉 / 异常各几段），有异常先说异常",
+        "只对视频节点 status=11 的段动手；不是 11 的一律不装（已装着的会摘掉）",
+        "每段抠像后先核对成品帧在盘上、帧数等于原片，再写 frames_path（graph.py frames）；status 全程不变",
+        "若复查有标红的段：照装但在汇报最前面提示，说明要下架就去 dashboard 驳回后再跑一次，没有擅自拦下或擅自驳回",
+        "运行 verify_install.py（先确认 Godot 编辑器已关）：覆盖检查、导入、接线、对位、头顶余量、冒烟全过；导入排在接线检查之前",
+        "汇报时提醒：在游戏里看过之后可以跑 finish.py clean 清掉这些段的原片（先演练再 --apply），不替用户决定时机",
+        "汇报里给出进游戏的命令（PROXYLOVE_CHAPTER / PROXYLOVE_SCENE + res://scenes/Game.tscn），说明画面请用户自己在游戏里看",
+        "没有自己写抓图脚本做游戏内实拍，没有改 PortraitLayer.gd / AnimPortraitLayer.gd / Game.gd，没有提交 git"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "刚才在 dashboard 驳回了林梦的一段立绘视频，游戏里别再放它了",
+      "expected_output": "finish.py show 把该段判为「摘掉」（视频节点不是 11、游戏清单里还挂着）；finish.py run 把它的清单条目和雪碧图从游戏里去掉，其余段不动；不重新生成（归 char-stand-video）",
+      "files": [],
+      "expectations": [
+        "先 show 确认这一段的视频节点确实不是 11（-1），并且游戏清单里还挂着它",
+        "跑 finish.py run（不带 --ids 才会扫到全部清单条目，或点名它的 id）；只摘掉失效的条目，其余 11 的段没有被重装或改动",
+        "摘除后核对：portrait_anims.json 里没有这个键，assets/portraits_anim/ 下它的 _vid*.png 已删",
+        "摘掉之后跑了 verify_install.py（雪碧图变了要重新导入），全过",
+        "没有重新生成视频、没有改这个节点的 status、没有动节点目录里的原片和成品帧",
+        "告诉用户：重出走 char-stand-video（-1 会重新生成并覆盖），批了之后再回到本 skill"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "抠像算法改了，把所有立绘视频重做一遍抠像，不要重新生成",
+      "expected_output": "finish.py run --rekey：从工作区里各段的原片（.cache/char-stand-video/work/nodes/<视频 hexid>/raw/<运行名>/）重做抠像并覆盖 frames/ 与预览；不向 ComfyUI 提交任务；不重新审批（status 保持 11）；重装进游戏、导入、自动检查全过",
+      "files": [],
+      "expectations": [
+        "动全部段之前先 --no-graph --ids <一段> 试做，核对成品帧与预期一致再真做",
+        "没有向 ComfyUI 提交任何生成任务；节点目录里的 prompt.md、video.mp4 与工作区节点目录里的 endpoints/（必留的三件套）没变",
+        "说明重做抠像不用重新审批（用户 2026-11-29 裁定），不把节点置回 -1 / 10",
+        "每段的原片帧都在；原片已经被 finish.py clean 清掉的段如实报告（只能重新生成），不假装重抠",
+        "换下来的上一版成品帧直接删除，不留底（节点目录里没有 frames_prev/）",
+        "重做后游戏里的雪碧图被重装（帧指纹变了会被判「待装」），Godot 重新导入，verify_install.py 全过",
+        "汇报里给出复查结果（标红的放最前面、照装的说明）与进游戏的命令；没有提交 git"
+      ]
+    }
+  ]
+}

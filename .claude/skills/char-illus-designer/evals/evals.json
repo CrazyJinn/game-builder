@@ -1,0 +1,55 @@
+{
+  "skill_name": "char-illus-designer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "给沈暮雪出一套新着装的立绘设计图，着装节点已经做好了",
+      "expected_output": "查到该 (DesignSheet, CostumeStyle) 组还没有 IllusDesign：出新设计图并写图（status=10），同一次运行里用 standing_anchor.py ensure 给这套着装建锚点占位（平静、static=1、固定姿势、status=0）；不出锚点图",
+      "files": [],
+      "expectations": [
+        "前驱校验按组做：DesignSheet status=11 且 CostumeStyle status=1 的组才推进；不满足的组跳过并汇报，不整轮停",
+        "跑过 stager 占位认领的查询：这个着装在图上有占位时认领它（ILLUS_ID = 占位 id），没有才新建；多版本角色没传 design_sheet 时占位认领跳过并提示",
+        "设计图提示词经 char-prompt-assembler（模式 IllusDesign）组装，图片经 infra-image-generator 以该版本 DesignSheet 图为参考生成",
+        "设计图保存结果按 Schema 字段表逐字段 MERGE 写入，status 固定 10；写后 status 读回一致",
+        "保存结果之后跑了 standing_anchor.py ensure --illus 并读回「全部就绪」；锚点占位是 StandingIllustration（variant_label=平静、static=1、status=0、固定姿势齐全、expands_to 边 sync=true）",
+        "没有出锚点图（没有为锚点调 infra-image-generator），没有把锚点图写进任何节点字段，没有提交 git",
+        "汇报逐组交代设计图 status 与锚点占位状态，并说明这一轮出几张图（每张是付费出图）、锚点图之后由 char-stand-designer 出"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "陈默的设计图被驳回了一次，重新出他的着装设计图",
+      "expected_output": "IllusDesign 是 -1：出设计图之前先跑 standing_anchor.py reset 把这套着装的锚点置 -1（跟着重出），再重新生成设计图并覆盖写图（status=10）、ensure 占位",
+      "files": [],
+      "expectations": [
+        "出图之前跑了 reset --illus，锚点节点被置 -1（还没出过图的锚点保持 0，不报错）",
+        "没有因文件已存在而跳过生成——设计图重新生成并覆盖",
+        "保存结果写回 status=10；ensure 幂等跑过",
+        "没有替用户重出锚点图——重出归 char-stand-designer"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "推进一下王昊的着装（他的星耀二队训练队服是剧情里建的占位）",
+      "expected_output": "第 1 步的占位认领查询找到只有 outfit_for 边的 IllusDesign 占位：认领它（ILLUS_ID = 占位 id），按正常流程出设计图；保存结果后读回它恰有一条 produces 入边——没有新建重复的 IllusDesign",
+      "files": [],
+      "expectations": [
+        "跑过占位认领查询，认领了已有占位而不是新建节点",
+        "图里这个着装仍只有一个 IllusDesign（没有重复节点）",
+        "被剧情 appears_as 引用的那个占位 id 现在有设计图产物和 status",
+        "占位挂着装边（has_costume）与设计图边（produces）都在"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "给林梦推进全部着装的设计图（她有两个形象版本）",
+      "expected_output": "多版本角色没传 design_sheet：有 IllusDesign 的组照常判定；无绑定且有占位的组因「已批准设计图版本多于一个」跳过并提示带 design_sheet 重跑；其他组照常推进",
+      "files": [],
+      "expectations": [
+        "没有擅自替用户选版本——占位认领在多版本角色上跳过并说明",
+        "汇报按版本逐组交代",
+        "传了 design_sheet 时只推进该版本的组"
+      ]
+    }
+  ]
+}

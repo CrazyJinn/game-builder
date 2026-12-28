@@ -1,0 +1,8 @@
+# 与 Harness 仓库的 tabletop-dialoguer/scripts/fingerprint.py 副本保持字节一致（该文件被跨仓库一致性测试逐字节比对）
+.claude/scripts/fingerprint.py text eol=lf
+# 方言规范里的「写法速览」是 Harness ink-washer/prompts/dialect.md 的源，被逐字节比对
+.claude/skills/section-voice-publisher/references/ink方言规范.md text eol=lf
+# 共享库与原位壳（Harness / Dashboard 直接 import，不再逐字节比对，钉 LF 只为 diff 干净）
+gamebuilder/*.py text eol=lf
+.claude/skills/section-voice-publisher/scripts/ink_parser.py text eol=lf
+.claude/skills/section-voice-publisher/scripts/ink_line_rules.py text eol=lf

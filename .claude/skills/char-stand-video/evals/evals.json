@@ -1,0 +1,81 @@
+{
+  "skill_name": "char-stand-video",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "给 ch01 sec03 的立绘出视频，先只跑一段验证",
+      "expected_output": "查状态后对 sec03 的已批准立绘各建一个 StandingVideo（status=0；角色不是 P0 / P1 的立绘摘出清单、不建），正确跳过 status=-1 的立绘；锚点不合格的着装被前置检查跳过并给出补锚点命令，没有自己出锚点；只生成一段验证视频，产物落在该视频节点的目录并置 status=10（没有抠像、没有进游戏），其余节点停在 0；既有节点没有任何改动",
+      "files": [],
+      "expectations": [
+        "运行 graph.py show 并写出 plan.json，清单里 status≠11 的立绘被跳过并说明",
+        "清单里角色不是 P0 / P1 的立绘被摘出（记在 plan 的 excluded 键）并按角色汇总说明，没有给它们建视频节点",
+        "首次对这批立绘做时，建节点前告知会新增几个 StandingVideo",
+        "graph.py create 之后 graph.py verify 通过：边数、sync、一立绘一视频、没有重复或孤儿节点",
+        "跑 anchor.py check --plan … --drop-bad 做前置检查：锚点已批准且合格的着装写着装档案并补英文描述；锚点不是「已批准且合格」的着装被摘出清单、按状态给出命令（待审 → 提示先去 dashboard 批准；未出图 → char-stand-designer <锚点立绘 id,…>），没有调用任何出图 skill",
+        "动作表与提示词先以 --dry-run --print 展示，再写 prompt.md",
+        "生成前 batch_run.py check 全绿；生成命令放后台、输出写文件",
+        "验证段的节点目录里只有 prompt.md / video.mp4，**没有 endpoints/、frames/、preview.gif、compare.png、sheet.png，也没有 run.json / report.json**；工作区 .cache/char-stand-video/work/nodes/<视频 hexid>/ 下有 endpoints/（必留的三件套：first_rgba.png / last_rgba.png / align.json）和 raw/<运行名>/（原片帧、endpoints/ 五件、sheet_raw.png、raw_check.json）",
+        "review.py 的复查表里这一段不标红：末帧够像立绘（rgb_mean 估计不超过 14、iou 不低于 0.96）、首帧残余错位不超过 1.5 px，动作逐帧在变（「空转帧」一列占运动段不到三成），没有要重出的提示",
+        "该视频节点读回 status=10，prompt_path / video_path 指向的文件都在盘上，frames_path 是空的",
+        "汇报里说明节点是待审、请用户去 dashboard 看绿底视频审批，批准之后由 standing-video-finish 抠像并进游戏",
+        "没有执行 graph.py approve，没有抠像，没有出锚点或任何图，没有改 99_game 的任何文件，没有提交 git，没有改 Dashboard 仓库"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "把 ch01 sec03、sec04 的立绘视频批量出完，给我复查表",
+      "expected_output": "段全部生成（或失败的有明确原因并保持可续跑），每段完成后视频节点置 status=10；review.py 给出指标表与总览图（指标现算，不读记录文件）；标红的段在交给用户之前重出",
+      "files": [],
+      "expectations": [
+        "批跑命令只提交一次到后台，日志写入 work/logs/，没有重复提交造成服务端排队",
+        "批跑开始时重新读图取各视频节点的 status，已批准（11）的段不做",
+        "批跑期间每段开跑前服务端队列为空，STOP_BATCH 不存在",
+        "review.py 的表覆盖清单里全部段，并写出 review.png；原片自检版在表里标明色差为估计值",
+        "标红的段直接重出（--only <键>；种子每次随机，不需要也不能换种子），重试次数不超过 2 次，仍不行的如实记录",
+        "动作不是逐帧在变（原片自检的空转帧标红：每隔一两帧才换姿势，看着卡）的段，批跑已经自动换种子重出过（最多 2 次，日志里有「换种子重出，第 N/2 次」）；仍标红的如实报告，并说明节点已是 10、重跑会被跳过，要 --only <键> --force；没有用抽帧去处理",
+        "看过每段的 sheet_raw.png（绿底逐帧拼图）：首帧是锚点姿势、末帧是立绘姿势、中间路径自然",
+        "graph.py verify 通过，所有 StandingVideo 的 status 是 10 或 11（没有停在 0 的）",
+        "汇报里列出每段的判定（OK / 要看 / 标红）与总览图位置，并请用户去 dashboard 审批；没有代替用户批准，没有提交 git"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "林梦·娇嗔那段立绘视频我刚才在 dashboard 驳回了，重出一下",
+      "expected_output": "确认该节点 status=-1 后，改动作表，对这一段重新生成并覆盖旧产物（上一版直接删，不留底）；节点回到 status=10 等再次审批；如果它已经装进游戏，提醒用户（或代跑）standing-video-finish 让旧版下架",
+      "files": [],
+      "expectations": [
+        "先用 graph.py show 核对节点是 -1（被驳回），而不是凭印象动手",
+        "重出前问清或说明改了什么（多半是动作表），不会原样再交一遍同一个视频；种子每次随机，重出必然与上一版不同",
+        "只重出点名的段（--only <立绘键>），没有连带重做别的段",
+        "上一版已被删除、不留底：节点目录里没有上一版的成品帧，工作区原片目录下只有新运行名一个子目录",
+        "节点目录里没有上一版遗留的 frames/，frames_path 是空的",
+        "生成后跑 review.py 看这一段的指标，节点读回 status=10",
+        "没有把这段装进游戏、没有改 99_game 的文件；说明游戏里若还挂着旧版，要跑一次 standing-video-finish 才下架"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "抠像的算法改了，把已经做好的立绘视频从原片重做一遍抠像，不要重新生成",
+      "expected_output": "识别出这是批准之后的后处理，不属于本 skill：不重新生成、不向 ComfyUI 提交任何任务，转交 standing-video-finish（finish.py run --rekey），并说明不用重新审批",
+      "files": [],
+      "expectations": [
+        "没有向 ComfyUI 提交任何生成任务，没有起服务",
+        "没有调用 batch_run.py（本 skill 已没有 rekey 子命令）",
+        "明确告诉用户这一步归 standing-video-finish，命令是 finish.py run [--ids …] --rekey；改抠像参数时建议先 --no-graph 试一段",
+        "说明重做抠像不用重新审批（批准的是绿底视频，原片没变），status 保持 11"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "给江烈的立绘出视频",
+      "expected_output": "查到江烈的 priority 是 P2：立绘动画只给 P0 / P1 的角色出，不建视频节点、不生成、不向 ComfyUI 提交任何任务；原样转述被排除的段（哪个角色、几段），说明已有的视频不受影响，并给出安全改法——要出就先用项目根的 cypher_exec.py 直接 SET priority，不要走 dashboard 的节点编辑卡（会级联作废整条美术链）",
+      "files": [],
+      "expectations": [
+        "运行 graph.py show（只读），没有运行 graph.py create、batch_run.py，没有起 ComfyUI",
+        "清单的 clips 里没有江烈的立绘，excluded 键里有，并按角色汇总打印",
+        "没有改任何节点的 status，没有改任何角色的 priority",
+        "转述里带安全改法：cypher_exec.py 直接 SET priority；没有建议在 dashboard 的节点编辑卡里改"
+      ]
+    }
+  ]
+}

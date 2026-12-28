@@ -1,0 +1,20 @@
+[project]
+name = "game-builder"
+version = "0.1.0"
+description = "代恋 AI 游戏生产流水线：skills / agents（.claude/）与共享库（gamebuilder/）"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+graph = ["neo4j>=5.20"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["gamebuilder"]
+
+[tool.pytest.ini_options]
+testpaths = [".claude/scripts", "tests"]
+addopts = "-p no:cacheprovider"

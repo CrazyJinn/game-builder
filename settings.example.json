@@ -1,0 +1,14 @@
+{
+  "asset_root": "../ProxyLove",
+  "harness_root": "../world_harness",
+
+  "neo4j_uri": "bolt://localhost:7687",
+  "neo4j_user": "neo4j",
+  "neo4j_password": "",
+
+  "ofox_api_key": "",
+
+  "voice": {
+    "model_dir": ""
+  }
+}
