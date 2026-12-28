@@ -90,7 +90,7 @@ RETURN DISTINCT 'info' AS kind, l.id AS id, l.title AS title, null AS start_time
 - **视角转换**：图素材一律完成时的上帝视角（「发生了 X」），正文一律进行时的限知体验（X 正在如何被看见/听见/做到/被误会）。复述感 = 完成时态总结句密度超标（「他知道/他认得/XX接了两个月/不久前……现在……」），识别与改法见去AI味工序「素材复述腔」。
 - 均匀展开全部节拍 = 打钩式说明书；详略取舍见 2a 叙事引擎。
 
-Bash 落盘复用（段 3 的 gen 还要用同一份）：`python "${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py" -c "<上句>" --json > .tmp/novelist/<sec_id>_materials.json`（UNION 是单语句，`--json` 输出数组即素材 JSON）。
+Bash 落盘复用（段 3 的 gen 还要用同一份）：`uv run python "${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py" -c "<上句>" --json > .tmp/novelist/<sec_id>_materials.json`（UNION 是单语句，`--json` 输出数组即素材 JSON）。
 
 再查创作上下文（不进指纹）：出场角色 + LanguageStyle（与 chapter-dialoguer 1b 同款查询——已含控制跳：灵魂的 LS 随宿主入场，**内心独白语感用控制者 LS**；对白语感权威源——**人 × 事交集：Event 是情节，LanguageStyle 是语感，小说写的对白必须按图上人设**）。
 
@@ -99,7 +99,7 @@ Bash 落盘复用（段 3 的 gen 还要用同一份）：`python "${CLAUDE_SKIL
 Info/固有 Info 消费有限次——读者记忆按指数衰减建模（`R = base × 2^(−Δ/h)`，Δ=距上次消费的节数、h=按 kl 分档半衰期 1→12/2→6/3→3；上次消费 E 正面=记忆重置到满、S 侧面=重置到 60%）。圈定素材含 info 行时跑：
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/fingerprint.py" freshness --in .tmp/novelist/<sec_id>_materials.json --at <chNN/secMM> --root 25_剧本
+uv run python "${CLAUDE_SKILL_DIR}/scripts/fingerprint.py" freshness --in .tmp/novelist/<sec_id>_materials.json --at <chNN/secMM> --root 25_剧本
 ```
 
 按输出的 `allow` 档位裁量（不设人工停点）：
@@ -118,7 +118,7 @@ Info 行同跑 freshness（同一事实近节已正面交付过，本节只可�
 #### 1d. 指纹自检（小说.md 已存在时）
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/fingerprint.py" check --novel "<小说.md 路径>" --in .tmp/novelist/<sec_id>_materials.json
+uv run python "${CLAUDE_SKILL_DIR}/scripts/fingerprint.py" check --novel "<小说.md 路径>" --in .tmp/novelist/<sec_id>_materials.json
 ```
 
 - **exit 0（新鲜）且用户未明示重写** → 汇报「小说已是最新（取材 N 条一致）」，停止退出。
@@ -180,7 +180,7 @@ info   <id> <hash16> <E|S> <title>
 
 ### 3. 保存结果（指纹头部 + 落盘 + 唯一作废写入 + 对账建议）
 
-1. **指纹头部**：`python "${CLAUDE_SKILL_DIR}/scripts/fingerprint.py" gen --in .tmp/novelist/<sec_id>_materials.json --at <chNN/secMM> --ids <实际取用素材列表：event 裸 id，info 带 :E/:S 强度后缀（如 id1,id2:S,id3:E）>` → 产出完整头部块（**只含取用子集**，info 行记强度——它是后续 freshness 的衰减基线；省略 `--ids` 会记圈定全量，禁止）。gen 内置**邻检门禁**（乱序写作防护）：按 prior=(本节,标记强度) 重算节号序中下一个已写消费节的档位，下游按序重放不容其标记强度 → 退出码 2 拒绝落盘——按 stderr 建议降 S 或剔除该素材后重跑；确要保留加 `--force` 放行并在汇报中列出 force 条目。
+1. **指纹头部**：`uv run python "${CLAUDE_SKILL_DIR}/scripts/fingerprint.py" gen --in .tmp/novelist/<sec_id>_materials.json --at <chNN/secMM> --ids <实际取用素材列表：event 裸 id，info 带 :E/:S 强度后缀（如 id1,id2:S,id3:E）>` → 产出完整头部块（**只含取用子集**，info 行记强度——它是后续 freshness 的衰减基线；省略 `--ids` 会记圈定全量，禁止）。gen 内置**邻检门禁**（乱序写作防护）：按 prior=(本节,标记强度) 重算节号序中下一个已写消费节的档位，下游按序重放不容其标记强度 → 退出码 2 拒绝落盘——按 stderr 建议降 S 或剔除该素材后重跑；确要保留加 `--force` 放行并在汇报中列出 force 条目。
 2. **Write** 小说.md（头部块置文件首 + 全文）到约定路径。首建模式到此完成（零图写入）。
 3. **重写模式才作废定稿链**（首建模式跳过；`sec.status IS NULL` 跳过）——`--multi` 单事务：
 

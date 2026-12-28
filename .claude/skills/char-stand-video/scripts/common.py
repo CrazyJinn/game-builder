@@ -3,7 +3,7 @@
 立绘的读图 / 外接框 / YuNet 眼位三个函数（imread_rgba / bbox_alpha / detect_eyes）在文件头从项目根的
 .claude/scripts/standing_anchor.py import——锚点（平静立绘 static=1）的度量、状态与合格判据也归那个脚本。
 
-所有脚本都用系统解释器的隔离模式跑：D:/python/python.exe -I <脚本> …
+所有脚本都以仓根环境的隔离模式跑：uv run python -I <脚本> …
 （隔离模式下脚本目录不在 sys.path 里，所以每个脚本开头先把自己的目录插进去再 import common。）
 """
 import glob
@@ -39,7 +39,6 @@ from standing_anchor import PERSON_H, bbox_alpha, detect_eyes, imread_rgba  # no
 
 # 本机环境的默认值；都能用命令行参数覆盖（见各脚本的 --help）
 DEFAULTS = {
-    "python": "D:/python/python.exe",
     "ffmpeg": "D:/ffmpeg/bin/ffmpeg.exe",
     "godot": "D:/godot/Godot_v4.7.1-stable_win64_console.exe",
     "comfy_root": "D:/comfyui/ComfyUI_windows_portable/ComfyUI",

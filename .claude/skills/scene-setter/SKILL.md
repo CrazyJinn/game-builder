@@ -67,7 +67,7 @@ Spot 查不到就停下汇报——Spot 由 event-stager 建。**status 10 / 11 
 **1b. 读交接**：`Location.description`、`Spot.description`（planner 补的，建模依据第一项）、每个 Scene 的 vibe / deco / time_of_day（空的就是 2b 要你写的）；平面图：
 
 ```bash
-python .claude/scripts/svg_plan.py <loc_id> --json -
+uv run python .claude/scripts/svg_plan.py <loc_id> --json -
 ```
 
 拿到这个 Spot 房间的 bbox、门窗、层高、分区——它们是你的外壳与贴墙锚点。`--json` 的 z 是 −图纸 y，比对时取负。
@@ -75,7 +75,7 @@ python .claude/scripts/svg_plan.py <loc_id> --json -
 **1c. 找脚本、读现状**：`dsl_path` 以 `.build.py` 结尾就用它；为空就按约定路径找磁盘 `07_场景美术/<loc_id>/<spot_id>/<spot_id>.build.py`。磁盘上已有的脚本必须复用——空间只建模一次。生成机上再跑一遍读数：
 
 ```bash
-python .claude/scripts/blend_run.py status --loc <loc_id>
+uv run python .claude/scripts/blend_run.py status --loc <loc_id>
 ```
 
 一行一个机位：`gate=` 门禁结论、`render=` 参考图新旧、`layer=` 图层状态、`cover=` 家具占画幅、`empty=1` 房间太空。还没写过脚本时门禁是 `NOCHECK`。
@@ -95,8 +95,8 @@ python .claude/scripts/blend_run.py status --loc <loc_id>
 **2e. 读数自检**（写 / 改后必跑，至多 3 轮）：
 
 ```bash
-python .claude/scripts/blend_run.py build,check,render --loc <loc_id> --scene <scene_id> [--scene …]
-python .claude/scripts/blend_run.py all --loc <loc_id>            # 首次建模：全部机位都渲染
+uv run python .claude/scripts/blend_run.py build,check,render --loc <loc_id> --scene <scene_id> [--scene …]
+uv run python .claude/scripts/blend_run.py all --loc <loc_id>            # 首次建模：全部机位都渲染
 ```
 
 六步细则在规程 §6：先读数、读数过了才看图；`CHECK_DONE FAIL 0`、`CHECK_LOC` 出房挡门为空、`近处大件` 为空、`坐具桌台` 名字合场所；图先看 `preview.png`。对每个机位写一句「过 / 改」的依据。仍不过的机位挂起，逐个列进汇报。

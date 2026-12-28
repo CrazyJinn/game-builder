@@ -3,8 +3,8 @@
 
 常量（相机契约、立绘安全区、界面区）、材质词族、投影、带洞墙的分段、提示词的色块对照、对话线、
 界面区的形状、文件放在哪。scene_kit / blend_check / blend_render（Blender 内）与 blend_run / prompt_i2i
-（系统 Python）都从这里取：门禁、渲染、提示词三步读的是同一份数值。纯标准库。
-单测：python -m pytest .claude/scripts/test_blend_rules.py -q
+（仓根环境）都从这里取：门禁、渲染、提示词三步读的是同一份数值。纯标准库。
+单测：uv run python -m pytest .claude/scripts/test_blend_rules.py -q
 """
 import math
 import sys
@@ -45,7 +45,7 @@ def check_path(loc, root=None):
 
 
 def cli_arg(name, default=None):
-    """Blender 的 `--` 之后、或系统 Python 的 sys.argv 里的一个参数值。"""
+    """Blender 的 `--` 之后、或驱动进程的 sys.argv 里的一个参数值。"""
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     return a[a.index(name) + 1] if name in a and a.index(name) + 1 < len(a) else default
 

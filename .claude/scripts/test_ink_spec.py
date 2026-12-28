@@ -5,7 +5,7 @@
 - 规范「写法速览」里的阈值占位都是量化阈值的键，保留字一个不少
 - 工作区 Harness 洗稿器的 prompts/dialect.md 是「写法速览」的逐字节拷贝（工作区里没有 Harness 仓库时跳过）
 再加上 ink_line_rules 的行为：跑团车道的 chapter-dialoguer（ink_line_lint）与洗稿器的门禁共用它。
-纯逻辑，不连图库、不调模型。用 D:/python/python.exe -m pytest .claude/scripts/ -q 跑。
+纯逻辑，不连图库、不调模型。用 uv run python -m pytest .claude/scripts/ -q 跑。
 """
 from __future__ import annotations
 

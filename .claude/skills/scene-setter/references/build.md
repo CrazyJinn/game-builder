@@ -119,14 +119,14 @@ K.lights("<spot_hexid>", "<scene_hexid>", "夜晚", points=[((2.0, 1.8, 3.0), "#
 
 ## 5. 命令
 
-在项目根下跑。Windows 上 `D:/python/python.exe`；别的系统用带 requests、numpy、PIL 的 `python3`。Blender 路径写在项目根 `settings.json` 的 `blender_path`，或环境变量 `BLENDER_EXE`。
+在 game-builder 根下跑，以 `uv run python` 起头（仓根环境带 requests、numpy、PIL）。Blender 路径写在 game-builder 根 `settings.json` 的 `blender_path`，或环境变量 `BLENDER_EXE`。
 
 ```bash
-python .claude/scripts/blend_run.py build,check,render --loc <loc_hexid> --scene <scene_hexid> …   # 自检一轮：组装、读数、只渲染要看的机位，小地点十秒上下
-python .claude/scripts/blend_run.py build,check,plan,section --loc <loc_hexid>                     # 不渲染：读数、平面图叠机位、剖面图
-python .claude/scripts/blend_run.py all --loc <loc_hexid>                                          # 首次建模：build → check → plan → section → render → prompt（不含 i2i）
-python .claude/scripts/blend_run.py status --loc <loc_hexid>                                       # 逐机位：门禁结论、参考图新旧、家具占画幅与空不空、图层状态
-python .claude/scripts/svg_plan.py <loc_hexid> --json -                                            # 读平面图：房间 bbox / 门窗（坐标是平面 z = −图纸 y）
+uv run python .claude/scripts/blend_run.py build,check,render --loc <loc_hexid> --scene <scene_hexid> …   # 自检一轮：组装、读数、只渲染要看的机位，小地点十秒上下
+uv run python .claude/scripts/blend_run.py build,check,plan,section --loc <loc_hexid>                     # 不渲染：读数、平面图叠机位、剖面图
+uv run python .claude/scripts/blend_run.py all --loc <loc_hexid>                                          # 首次建模：build → check → plan → section → render → prompt（不含 i2i）
+uv run python .claude/scripts/blend_run.py status --loc <loc_hexid>                                       # 逐机位：门禁结论、参考图新旧、家具占画幅与空不空、图层状态
+uv run python .claude/scripts/svg_plan.py <loc_hexid> --json -                                            # 读平面图：房间 bbox / 门窗（坐标是平面 z = −图纸 y）
 ```
 
 - stdout 大写前缀的行是给你读的：`BUILD_PLAN`、`BLEND_SAVED`、`SECTION_OK`、`CHECK_SCENE <机位> → PASS|WARN|FAIL`、`CHECK_DONE`、`CHECK_LOC`、`CHECK_ …`（每机位读数行）、`CHECK_ERROR`、`CHECK_ FAIL`、`CHECK_ WARN`；`RENDER_OK` / `RENDER_WARN` / `RENDER_SKIP` / `RENDER_ERROR`；`STATUS <机位> … gate= render= layer= cover= empty=`；`SCENES <数>`。

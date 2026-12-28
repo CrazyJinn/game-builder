@@ -97,7 +97,7 @@ ORDER BY scene LIMIT 200;
 **1e. 读现状**（Blender 侧，图上没有）：
 
 ```bash
-D:/python/python.exe .claude/scripts/blend_run.py status --loc <loc_id>
+uv run python .claude/scripts/blend_run.py status --loc <loc_id>
 ```
 
 一行一个机位：`gate=` 门禁结论、`render=` 参考图新旧、`layer=` 图层状态、`cover=` 家具占画幅、`empty=1` 房间太空。还没写过脚本的地点门禁是 `NOCHECK`；地点下面一个 Scene 都没有时这条命令直接退出，照常往下走。
@@ -141,7 +141,7 @@ MERGE (l:Location {name: '<Location名>'})
 > 画法在规程 §2，接口在 §3，写之前读。墙、地板、天花、门扇由平面图生成，不手摆。
 
 - **两层真源**：`07_场景美术/<loc_id>/<loc_id>.svg` 管布局，多个楼层并排画在同一张图里；`07_场景美术/<loc_id>/<spot_id>/<spot_id>.build.py` 管这个 Spot 的近场物件、楼梯、剪影卡与每个 Scene 的灯和相机。
-- **首个 Spot 建模时一并画平面图**，之后往里加区域、门窗。室外场地与开放场景的画法见规程 §2。画完或挪完房间跑一次 `D:/python/python.exe .claude/scripts/svg_plan.py <loc_id> --fit-viewbox`；解析报警除 W06 外清零才算画完（W06 列的是占位房间）。
+- **首个 Spot 建模时一并画平面图**，之后往里加区域、门窗。室外场地与开放场景的画法见规程 §2。画完或挪完房间跑一次 `uv run python .claude/scripts/svg_plan.py <loc_id> --fit-viewbox`；解析报警除 W06 外清零才算画完（W06 列的是占位房间）。
 - **开放大场景**（江边、桥上、山顶、场馆外）：按规程 §3 末尾那一节做——机位朝开阔的方向看，栏杆透空、让落差露出来，水面、对岸楼群、桥塔、货船这些远景都建成有名字的登记件，氛围与陈设写画面和尺度；剪影卡只给天色和雾。
 - **复用已有脚本**：只追加新 Scene 的灯与相机；物件没有新的事件证据不动。
 - **新写脚本**：建模依据 = Spot.description、Location.description、Scene.deco 里登记的陈设、同 Location 已有脚本。证据不足的物件不建几何，写进 Scene.deco；只建不移动的固定大件，可移动小物与杂物堆的表现写进 Scene.deco。
@@ -154,9 +154,9 @@ MERGE (l:Location {name: '<Location名>'})
 
 ```bash
 # 一轮一条命令：组装、读数、只渲染要看的机位。小地点十秒上下。不带 i2i 步，不花钱
-D:/python/python.exe .claude/scripts/blend_run.py build,check,render --loc <loc_id> --scene <scene_id> [--scene …]
-D:/python/python.exe .claude/scripts/blend_run.py plan,section --loc <loc_id>   # 平面图叠机位、剖面图：要看时再出
-D:/python/python.exe .claude/scripts/blend_run.py all --loc <loc_id>            # 首次建模：全部机位都渲染，另出提示词
+uv run python .claude/scripts/blend_run.py build,check,render --loc <loc_id> --scene <scene_id> [--scene …]
+uv run python .claude/scripts/blend_run.py plan,section --loc <loc_id>   # 平面图叠机位、剖面图：要看时再出
+uv run python .claude/scripts/blend_run.py all --loc <loc_id>            # 首次建模：全部机位都渲染，另出提示词
 ```
 
 blend 与诊断图在工作目录 `.tmp/scene-bg/<loc_id>/`，每次运行重画，不入库。

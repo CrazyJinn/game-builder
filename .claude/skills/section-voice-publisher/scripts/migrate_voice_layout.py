@@ -2,8 +2,8 @@
 （<chapter_stem>/<scene_block_id>/<key>.wav）——段信息从 key 自身解析，无需查图。
 
 用法（项目根）：
-  python .claude/skills/section-voice-publisher/scripts/migrate_voice_layout.py --dry-run
-  python .claude/skills/section-voice-publisher/scripts/migrate_voice_layout.py           # 执行
+  uv run python .claude/skills/section-voice-publisher/scripts/migrate_voice_layout.py --dry-run
+  uv run python .claude/skills/section-voice-publisher/scripts/migrate_voice_layout.py           # 执行
   python ... --prune-legacy                                # 迁移后删 legacy L00xx 孤儿（图已无该类节点）
 
 - rename 同盘原子；解析失败的文件只报告不动。

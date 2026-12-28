@@ -70,8 +70,8 @@ re.split(r";[ \t]*(?:\\r?\\n|$)")（不复用 cypher_exec.split_cypher_statement
 
 ── CLI ──
 
-  python .claude/scripts/suggest_lint.py <建议.json> [--json]   # 退出码 0=全 PASS/SKIP，1=有 FAIL，2=用法/IO/JSON 错误
-  python .claude/scripts/suggest_lint.py --selftest             # 内置用例表自测（与 Dashboard tests/test_cypher_lint.py 同源语料）
+  uv run python .claude/scripts/suggest_lint.py <建议.json> [--json]   # 退出码 0=全 PASS/SKIP，1=有 FAIL，2=用法/IO/JSON 错误
+  uv run python .claude/scripts/suggest_lint.py --selftest             # 内置用例表自测（与 Dashboard tests/test_cypher_lint.py 同源语料）
 """
 
 import json

@@ -17,9 +17,9 @@ allowed-tools: Read, Bash, Write
 ## 前置
 
 ```bash
-CYPHER_EXEC="python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py"
-SF_GEN="python ${CLAUDE_SKILL_DIR}/../../scripts/snowflake_base62.py"      # id 生成
-SUGGEST_LINT="python ${CLAUDE_SKILL_DIR}/../../scripts/suggest_lint.py"   # 建议语句级护栏
+CYPHER_EXEC="uv run python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py"
+SF_GEN="uv run python ${CLAUDE_SKILL_DIR}/../../scripts/snowflake_base62.py"      # id 生成
+SUGGEST_LINT="uv run python ${CLAUDE_SKILL_DIR}/../../scripts/suggest_lint.py"   # 建议语句级护栏
 OUTPUT_DIR="02_剧情数据"
 ```
 
@@ -123,7 +123,7 @@ OUTPUT_DIR="02_剧情数据"
   条目的 `source` 仍写 `event-stager`；**允许的修改类语句只有这个事件子树里的**：SubEvent 的 `description / title / start_time / end_time`
   的 SET、拍的 `DETACH DELETE`、新拍、新 Info + `establishes` / `origin_of`、新 Cognition + 三边、事件自己的 `occurs_at / involved / leads_to` 边。
   不写改 `Event.title / start_time / end_time / condition / status` 的语句，不动别的事件 / 角色 / 地点（这类意见写进汇报的 needs_user）。
-- 执行走 `REJECT_REPAIR="python ${CLAUDE_SKILL_DIR}/../../scripts/reject_repair.py"`：
+- 执行走 `REJECT_REPAIR="uv run python ${CLAUDE_SKILL_DIR}/../../scripts/reject_repair.py"`：
   `$REJECT_REPAIR scope --event <id> <建议.json>` 先看分类；`$REJECT_REPAIR apply --event <id> <建议.json>` 把范围内的语句单事务执行、
   越界的跳过，旁边落 `<建议>.applied.json`（执行 / 跳过的语句与原因、子树前后计数——留档）。lint 没全 PASS 它什么都不执行（退出码 3）。
 - 汇报：建议 JSON 路径 + applied / skipped 各几条、越界原因逐条、`.applied.json` 路径；末尾 json 代码块里除 `nodes` 外给

@@ -75,7 +75,7 @@ RETURN count(l) AS say_no_stand;
 
 ### 2. 合并拍平 + 拷贝资源到 99_game/
 
-**章 stem**：`stem = to_hexid('<chapter_id>')`（16 位小写 hex；`python .claude/scripts/snowflake_base62.py -x <id1> <id2>`）——章 JSON/`<stem>.pck` 文件名主体；章 title 改名零漂移，显示名进 chapter_packs 条目 meta。合并输入 = 全章图行（工具内部按 section_no 节序 + produces.order 行序投影）。
+**章 stem**：`stem = to_hexid('<chapter_id>')`（16 位小写 hex；`uv run python .claude/scripts/snowflake_base62.py -x <id1> <id2>`）——章 JSON/`<stem>.pck` 文件名主体；章 title 改名零漂移，显示名进 chapter_packs 条目 meta。合并输入 = 全章图行（工具内部按 section_no 节序 + produces.order 行序投影）。
 
 ```bash
 # 确保目标目录存在
@@ -124,7 +124,7 @@ cp '13_BGM/<hexid(bgm_id)>/<hexid(bgm_id)>.wav' '99_game/assets/bgm/<hexid(bgm_i
 #     （15_声音/<ch_hexid>/<block_hexid>/，缺失时规则派生兜底），幂等，
 #     母带缺失警告不阻断。**99_game/assets 只经发布收已批音频**——生成期无 sync，
 #     dashboard 逐句审批试听直接读母带
-python .claude/skills/section-voice-publisher/scripts/voice_bundler.py publish --chapter '<chapter_id>'
+uv run python .claude/skills/section-voice-publisher/scripts/voice_bundler.py publish --chapter '<chapter_id>'
 ```
 
 > 源路径（`image_path`/各节 `script_path`）是项目根相对，`cp`/合并时 cwd 应在项目根。立绘目标路径用 `hexid(stand_id)`（来自第 1 步 uses 边查询），与 manifest 的 portraits 键、合并后 JSON 的 `meta.requires.portraits` 三处对齐。键由 merge_sections_to_chapter.py / manifest_builder.py 经 [portrait_key.make_key](../../../99_game/tools/portrait_key.py) 同源生成。
@@ -142,9 +142,9 @@ python 99_game/tools/manifest_builder.py --rebuild
 
 ```bash
 # 写 manifest.voices 段（{key: assets/voices/<key>.wav}）
-python .claude/skills/section-voice-publisher/scripts/voice_bundler.py manifest '99_game/data/chapters/<stem>.json' --ext wav
+uv run python .claude/skills/section-voice-publisher/scripts/voice_bundler.py manifest '99_game/data/chapters/<stem>.json' --ext wav
 # 导出本章 voice 键 CSV，供下一步 chapter_packs.voices
-python .claude/skills/section-voice-publisher/scripts/voice_bundler.py list '99_game/data/chapters/<stem>.json' > '99_game/data/.cache/voices-<stem>.csv'
+uv run python .claude/skills/section-voice-publisher/scripts/voice_bundler.py list '99_game/data/chapters/<stem>.json' > '99_game/data/.cache/voices-<stem>.csv'
 ```
 
 ### 4. 产出章资源清单 chapter_packs.json（Web 分包依据）

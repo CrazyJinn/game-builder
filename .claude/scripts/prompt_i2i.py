@@ -2,7 +2,7 @@
 """prompt_i2i.py —— i2i 的提示词，脚本拼接，不经 LLM。
 
 用法（一般经 blend_run.py 的 prompt 步）：
-    python .claude/scripts/prompt_i2i.py --loc <hexid> [--scene <hexid> …] [--out <数据根>] [--work <工作目录>] [--force]
+    uv run python .claude/scripts/prompt_i2i.py --loc <hexid> [--scene <hexid> …] [--out <数据根>] [--work <工作目录>] [--force]
     <数据根>/<loc>/<spot>/<scene>/background/prompt.md    短模板 + 色块对照（画面哪个位置是什么物件）
 读工作目录里的 <loc>.scenes.json（图上 Scene 文字）与 check.json（画内物件与开口，含实际露出的面积）、
 00_init/美术风格.md 的风格收尾串。

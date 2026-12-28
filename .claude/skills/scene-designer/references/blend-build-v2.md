@@ -240,33 +240,33 @@ K.lights("<spot_hexid>", "<scene_hexid>", "夜晚", points=[((2.0, 1.8, 3.0), "#
 
 ## 6. 命令
 
-在 `Asset` 根下跑。Windows 上用 `D:/python/python.exe`；别的系统用带 requests、numpy、PIL 的 `python3`。
+在 game-builder 根下跑，以 `uv run python` 起头（仓根环境带 requests、numpy、PIL、neo4j）。
 
 ```bash
-D:/python/python.exe .claude/scripts/blend_run.py all --loc <loc_hexid>        # build → check → plan → section → render → prompt，不花钱
-D:/python/python.exe .claude/scripts/blend_run.py build,check,plan,section --loc <loc_hexid>   # 不渲染，只要读数、平面图叠机位、剖面图
-D:/python/python.exe .claude/scripts/blend_run.py build,check,render --loc <loc_hexid> --scene <scene_hexid>   # 自检一轮用这条：组装、读数、只渲染要看的机位，小地点十秒上下
-D:/python/python.exe .claude/scripts/blend_run.py status --loc <loc_hexid>     # 逐机位：门禁结论、参考图新旧、家具占画幅与空不空、图层状态
-D:/python/python.exe .claude/scripts/blend_run.py view --loc <loc_hexid> --scene <scene_hexid>   # 在 Blender 界面里看 3D
-D:/python/python.exe .claude/scripts/svg_plan.py <loc_hexid>                   # 不进 Blender：解析平面图、报警（要看预览图带 --png <路径>）
-D:/python/python.exe .claude/scripts/svg_plan.py <loc_hexid> --fit-viewbox     # viewBox 改成刚好包住全部内容（只动这一个属性）；画完/挪完房间跑一次
-D:/python/python.exe .claude/scripts/blend_run.py i2i --loc <loc_hexid> --scene <scene_hexid> --yes   # 付费出图，归 scene-layer-designer
+uv run python .claude/scripts/blend_run.py all --loc <loc_hexid>        # build → check → plan → section → render → prompt，不花钱
+uv run python .claude/scripts/blend_run.py build,check,plan,section --loc <loc_hexid>   # 不渲染，只要读数、平面图叠机位、剖面图
+uv run python .claude/scripts/blend_run.py build,check,render --loc <loc_hexid> --scene <scene_hexid>   # 自检一轮用这条：组装、读数、只渲染要看的机位，小地点十秒上下
+uv run python .claude/scripts/blend_run.py status --loc <loc_hexid>     # 逐机位：门禁结论、参考图新旧、家具占画幅与空不空、图层状态
+uv run python .claude/scripts/blend_run.py view --loc <loc_hexid> --scene <scene_hexid>   # 在 Blender 界面里看 3D
+uv run python .claude/scripts/svg_plan.py <loc_hexid>                   # 不进 Blender：解析平面图、报警（要看预览图带 --png <路径>）
+uv run python .claude/scripts/svg_plan.py <loc_hexid> --fit-viewbox     # viewBox 改成刚好包住全部内容（只动这一个属性）；画完/挪完房间跑一次
+uv run python .claude/scripts/blend_run.py i2i --loc <loc_hexid> --scene <scene_hexid> --yes   # 付费出图，归 scene-layer-designer
 ```
 
 只有 `i2i` 花钱。别的步都不调出图接口，不用加 `SCENE_BG_NO_I2I`——它只管 `i2i` 这一步。
 
-**新机器或新检出，先跑这两条**（都在 Asset 根下）。前提：Blender 5.2 LTS；Neo4j 在跑；项目根 `settings.json` 里配了 `neo4j_password`、`blender_path`（或设环境变量 `BLENDER_EXE`）、`ofox_api_key`；解释器带 requests、numpy、PIL、neo4j——`D:/python/python.exe -c "import requests, numpy, PIL, neo4j"` 能过。
+**新机器或新检出，先跑这两条**（都在 game-builder 根下）。前提：仓根 `uv sync` 跑过；Blender 5.2 LTS；Neo4j 在跑；game-builder 根 `settings.json` 里配了 `neo4j_password`、`blender_path`（或设环境变量 `BLENDER_EXE`）、`ofox_api_key`——`uv run python -c "import requests, numpy, PIL, neo4j"` 能过。
 
 ```bash
-D:/python/python.exe -B -m pytest .claude/scripts/ -q -p no:cacheprovider     # 单测应全过
-D:/python/python.exe .claude/scripts/blend_run.py build,check,plan,section --loc 04f5d8ae3e800001   # 先拿八楼出租屋打通 Blender
+uv run python -B -m pytest .claude/scripts/ -q -p no:cacheprovider     # 单测应全过
+uv run python .claude/scripts/blend_run.py build,check,plan,section --loc 04f5d8ae3e800001   # 先拿八楼出租屋打通 Blender
 ```
 
 都过了再逐地点铺开：室内挑一个带门外的（林梦家 `04f5d8ae3e80000a`），室外挑有分区体块的（游乐园 `05482cacce000005`）。渲染与出图最后再碰，出图是付费的。
 
 **查现状**：`blend_run.py status` 不带 `--loc` 是全库——有 Scene 的地点一行（机位数、门禁结论、参考图新旧、图层状态），末尾一行合计，再列要处理的（门禁 FAIL、房间太空）。带 `--loc` 逐机位一行，行尾的 `empty=1` 是房间太空。不带 `--loc` 的全库查询只读图和读数文件，不写任何东西；带 `--loc` 会顺手重导这个地点的 `<loc>.scenes.json`（写进工作目录，目录不存在时会建目录）。门禁是 `NOCHECK` 的机位先跑一次 `build,check`。
 
-- Blender 的路径写在项目根 `settings.json` 的 `blender_path`，或设环境变量 `BLENDER_EXE`。
+- Blender 的路径写在 game-builder 根 `settings.json` 的 `blender_path`，或设环境变量 `BLENDER_EXE`。
 - 看图不用进 Blender：dashboard 场景页签点开 Location / Spot / Scene 节点卡，卡里就是这张平面图（房间填色、门窗着色、区域名与尺寸，Spot/Scene 卡会红框所在房间），「新窗口打开」看整张。原图文件本身只有 rect/line 与 `data-*` 属性、没有样式，git 网页或编辑器里直接打开只是一堆黑块，属正常。
 - stdout 里大写前缀开头的行是给 agent 读的：
   - 组装与读数：`BUILD_PLAN`、`BLEND_SAVED`、`SECTION_OK`、`CHECK_SCENE <机位> → PASS|WARN|FAIL`、`CHECK_DONE`、`CHECK_LOC`、`CHECK_ …`（每个机位的读数行）、`CHECK_ERROR`、`CHECK_ FAIL`、`CHECK_ WARN`；室外机位另有 `CHECK_ 远景` 行，点名画内的剪影卡——它们不进色块对照
@@ -282,7 +282,7 @@ D:/python/python.exe .claude/scripts/blend_run.py build,check,plan,section --loc
 一轮一条命令，只渲染要看的机位（小地点十秒上下）：
 
 ```bash
-D:/python/python.exe .claude/scripts/blend_run.py build,check,render --loc <loc_hexid> --scene <scene_hexid> …
+uv run python .claude/scripts/blend_run.py build,check,render --loc <loc_hexid> --scene <scene_hexid> …
 ```
 
 **先读数，读数过了才看图。** 慢的是每轮的读和想，不是命令——把这一轮读数里的问题一次改完再重跑，别一轮改一处。

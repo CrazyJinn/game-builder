@@ -7,21 +7,21 @@ cypher_exec.py — Neo4j Cypher 执行脚本（统一图读写入口）
 （见下方约束 11-13）；差异仅认证——密码为空时按免密后端（Memgraph）连接。
 
 密码来源：
-    --password  >  NEO4J_PASSWORD 环境变量  >  工作目录向上搜索的 settings.json: neo4j_password
+    --password  >  NEO4J_PASSWORD 环境变量  >  game-builder 根 settings.json: neo4j_password
     （全空 → auth=None 免密连接，对齐 Dashboard graph_repo 约定）
 
 CLI 用法：
     # 单条查询，JSON 输出
-    python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py -c "MATCH (n:Character) RETURN n.name AS name" --json
+    uv run python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py -c "MATCH (n:Character) RETURN n.name AS name" --json
 
     # 多语句文件，单事务执行（导入场景）
-    python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py -f path/to/import.cypher --multi --json
+    uv run python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py -f path/to/import.cypher --multi --json
 
     # 从 stdin
-    echo "MATCH (n) RETURN count(n) AS c" | python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py --stdin --json
+    echo "MATCH (n) RETURN count(n) AS c" | uv run python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py --stdin --json
 
     # 裸标量输出（管道消费，如取一个 id）
-    python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py -c "MATCH (c:Character {name:'陆择'}) RETURN c.id" --raw
+    uv run python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py -c "MATCH (c:Character {name:'陆择'}) RETURN c.id" --raw
 
 作为模块导入（被 graph_builder.py 等脚本复用连接客户端）：
     from cypher_exec import Neo4jClient, create_client
@@ -76,24 +76,21 @@ from urllib.parse import urlparse, unquote
 def _find_neo4j_python() -> str | None:
     """找一个装了 neo4j 包的 Python 解释器（当前解释器缺包时用）。
 
-    候选优先级：环境变量 CYPHER_EXEC_PYTHON > 本脚本祖先/祖先的兄弟目录下
-    的 dailian-dashboard/.venv 与 .venv。候选会先 subprocess 验证能 import neo4j。
+    候选优先级：环境变量 CYPHER_EXEC_PYTHON > 本脚本各级祖先下的 .venv（仓根环境）与
+    兄弟仓 Dashboard / Harness 的 .venv（仓的目录名两种写法都认）。候选会先 subprocess 验证能 import neo4j。
     """
     import subprocess
 
+    bin_dir, exe = ("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")
     candidates: list[str] = []
     env_py = os.environ.get("CYPHER_EXEC_PYTHON")
     if env_py:
         candidates.append(env_py)
 
-    script_dir = Path(__file__).resolve().parent
-    d = script_dir
+    d = Path(__file__).resolve().parent
     for _ in range(6):
-        for c in (
-            d / "dailian-dashboard" / ".venv" / "bin" / "python",
-            d / ".venv" / "bin" / "python",
-        ):
-            candidates.append(str(c))
+        for name in ("", "Dashboard", "dailian-dashboard", "Harness", "world_harness"):
+            candidates.append(str(d / name / ".venv" / bin_dir / exe))
         if d.parent == d:
             break
         d = d.parent
@@ -134,7 +131,10 @@ except ImportError:
         sys.exit(1)
     os.environ["_CYPHER_EXEC_BOOTSTRAPPED"] = "1"
     print(f"提示：当前解释器缺 neo4j，改用 {_py} 重跑。", file=sys.stderr)
-    os.execv(_py, [_py, str(Path(__file__).resolve())] + sys.argv[1:])
+    # 起子进程而不用 os.execv：Windows 上 execv 不给含空格的参数加引号
+    import subprocess
+
+    sys.exit(subprocess.call([_py, str(Path(__file__).resolve())] + sys.argv[1:]))
 
 
 # ─── 连接配置 ────────────────────────────────────────────────

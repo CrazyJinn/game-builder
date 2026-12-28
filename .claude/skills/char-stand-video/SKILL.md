@@ -52,10 +52,10 @@ standing-video-finish           抠像 → 成品帧 → 装进正式游戏
 
 ## 怎么跑脚本
 
-所有命令在**项目根**执行（`cypher_exec.py` 从当前目录向上找 `settings.json`），解释器用系统 Python 的隔离模式——本机 Git Bash 下裸 `python` 会解析到 Dashboard 的虚拟环境，缺 numpy、opencv、neo4j：
+所有命令在 game-builder 根下执行（`cypher_exec.py` 读 game-builder 根的 `settings.json`）：
 
 ```bash
-PY=D:/python/python.exe; S="${CLAUDE_SKILL_DIR}/scripts"
+PY="uv run python"; S="${CLAUDE_SKILL_DIR}/scripts"
 $PY -I "$S/graph.py" show --ids <ids> --plan .cache/char-stand-video/plan.json
 ```
 
@@ -93,7 +93,7 @@ $PY -I "$S/graph.py" show --ids <ids> --plan .cache/char-stand-video/plan.json
 
 - **角色等级门**：立绘动画只给 P0 / P1 的角色出，未评级按 P2。`show` 把不出的立绘摘出清单，记在清单的 `excluded` 键，并按角色汇总打印。被摘掉的段原样转述（哪个角色、几段），**不绕过、不改它的 status**；清单被摘光就到这里，汇报后停。要让某个角色也出动画，先把它的 priority 改成 P0 / P1——用项目根的 `cypher_exec.py` 直接 SET：
   ```bash
-  python .claude/scripts/cypher_exec.py -c "MATCH (c:Character {id:'<角色id>'}) SET c.priority = 'P1'"
+  uv run python .claude/scripts/cypher_exec.py -c "MATCH (c:Character {id:'<角色id>'}) SET c.priority = 'P1'"
   ```
   **不要走 dashboard 的节点编辑卡**：Character 的美术链出边都是 `sync=true`，看板编辑带级联，会把整条美术链作废。改完重跑第 1 步。
 - **前驱校验**：立绘 `status = 11` 才做。`-1` / `0` / `10` 的立绘会被重做，现在出的视频会作废——跳过并在汇报里说明。

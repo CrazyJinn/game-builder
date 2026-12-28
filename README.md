@@ -17,10 +17,12 @@
 game-builder/
 ├── .claude/
 │   ├── agents/        # event-design（事件链与意图式追加的编排层）；角色 / 场景 / 节的推进归 Harness 推进器（pipeline-driver）
-│   ├── scripts/       # cypher_exec.py · snowflake_base62.py · Blender 场景背景链 · suggest_lint.py · standing_anchor.py …
+│   ├── scripts/       # cypher_exec.py · snowflake_base62.py · venv_run.py · Blender 场景背景链 · suggest_lint.py · standing_anchor.py …
 │   └── skills/        # 全部生产 skill（三段式：查状态 → 完成任务 → 保存结果），入口与流程见各 SKILL.md
 ├── gamebuilder/       # 共享库：纯函数、零业务、不写图（下表）
-├── pyproject.toml     # 包 game-builder（只打包 gamebuilder/），[graph] extra 带 neo4j driver
+├── pyproject.toml     # 包 game-builder（只打包 gamebuilder/）；[graph] extra 带 neo4j driver，依赖组 skills 是 skill 脚本的运行依赖
+├── uv.lock            # 本仓环境的锁
+├── .python-version    # 本仓环境的 Python 版本
 ├── settings.json      # 已 gitignore：各仓位置 + 凭证（模板 settings.example.json）
 └── settings.example.json
 ```
@@ -62,28 +64,50 @@ game-builder/
 - Dashboard 与 Harness 的 settings.json 写 `"inherit": "../game-builder/settings.json"`，neo4j 密码只在本仓一份；它们读不到本地键时去继承（被继承的 `asset_root` / `harness_root` 按本仓根解析成绝对路径）。
 - **Neo4j 改密只改本仓这一份。**
 
-## 解释器与安装
+## 环境
 
-本仓本体 stdlib-only；`[graph]` extra 装 neo4j driver。每个要跑本仓代码的解释器各装一次（路径依赖，假定四仓并排）：
+Python 的包与环境一律用 uv 管：不往全局 Python 装包，文档与代码里不写解释器路径。每个可运行单元是一个 uv 项目，各有 `pyproject.toml` 与 `uv.lock`，`uv sync` 在仓根装出 `.venv`，Python 版本由 `.python-version` 钉住。
 
-| 解释器 | 安装 |
-|---|---|
-| Dashboard venv | `pyproject` 已声明 `[tool.uv.sources] game-builder = { path = "../game-builder", editable = true }`，`uv sync` 即可 |
-| Harness 的 `harness_python`（dashboard 配置）/ 跑工具的 python | `pip install -e ../game-builder[graph]` |
-| Blender 链用的 python（`D:/python`） | `pip install -e ../game-builder`（只用 stdlib 部分） |
-| `99_game/tools` 的 python | 其 requirements 加 `-e ../../game-builder` |
+| 项目 | 依赖 | 环境 |
+|---|---|---|
+| 本仓 | `gamebuilder`、依赖组 `skills` 与 `dev` | `.venv` |
+| Harness | `game-builder[graph]`、`dev` | `Harness/.venv` |
+| Dashboard | 见其 `pyproject.toml`，`game-builder` 是路径依赖 | `Dashboard/.venv` |
+
+- **运行命令在所在仓的根下以 `uv run python` 起头**，不用裸 `python`：它落在 PATH 上的哪个环境不受控。调别的仓的工具写 `uv run --project <那个仓> python …`。
+- **仓的目录名区分大小写**：三仓以相对路径 `../game-builder` 互指，uv 找路径依赖时大小写必须对得上。克隆到别的目录名时把各份 `pyproject.toml` 与 `settings.json` 里的路径一并改掉。
+- **各机的 uv 版本保持一致**：旧版 uv 遇到新版写出的 `uv.lock` 会把整份锁重新解析。
+- **`pyproject.toml` 一改，依赖本仓的两份锁要跟着 `uv lock`**：锁里记着本仓的依赖声明。
+
+### 两条独立环境
+
+声音与环境音两条链的模型运行库各钉一个 torch 大版本，不进上表任何一个环境，单独放在 `<asset_root>/env/.venv-<名字>/`，不入 git：
+
+| 名字 | 链 | Python | 依赖清单 |
+|---|---|---|---|
+| `qwen` | 声音：char-voice-design、section-voice-publisher | 3.14 | `15_声音/requirements/qwen.txt` |
+| `audiofly` | 环境音：ambient-sfx-designer | 3.11 | `15_声音/requirements/audiofly.txt` |
+
+- 调用：`uv run python .claude/scripts/venv_run.py <名字> <脚本> [参数…]`，解释器在哪由脚本解析。
+- 重建：`uv venv <asset_root>/env/.venv-<名字> --python <上表的版本>`，再 `uv pip install --python <同一个环境> -r <清单>`；torch 的 CUDA 版要从 PyTorch 的 index 或本地 wheel 取。
+- 权重不是 Python 包，不进环境：声音模型在 `voice.model_dir`，立绘视频的经 ComfyUI 的 `extra_model_paths.yaml` 登记。
+
+### 不归 uv 管的
+
+- **Blender 内嵌的 Python**：`bpy`、`mathutils` 只在它里面可用。`gamebuilder` 是纯标准库，`blend_rules.py` 把仓根放进 `sys.path` 就能 import。
+- **`99_game/tools`**：不入库，自带 `requirements.txt`，用哪个解释器由那台机器自定。
 
 ## 常用命令
 
 ```bash
-# 单测（纯逻辑，不进 Blender、不连图库；解释器要带 pytest）
-python -m pytest .claude/scripts -q
+# 单测（纯逻辑，不进 Blender、不连图库）
+uv run python -m pytest .claude/scripts -q
 
 # 图数据库（读本仓根 settings.json 的 neo4j_*，与工作目录无关）
-python .claude/scripts/cypher_exec.py -c "MATCH (n:Character) RETURN n.name AS name LIMIT 10" --json
+uv run python .claude/scripts/cypher_exec.py -c "MATCH (n:Character) RETURN n.name AS name LIMIT 10" --json
 
 # 场景背景出图链（Blender 5.2 LTS；产物落 <asset_root>/07_场景美术/，中间物在 <asset_root>/.tmp/scene-bg/）
-python .claude/scripts/blend_run.py status --loc <loc_hexid>
+uv run python .claude/scripts/blend_run.py status --loc <loc_hexid>
 ```
 
 ## 协作纪律（与各仓一致）

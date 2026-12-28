@@ -8,20 +8,20 @@
 （同普通变体的流程），但保存结果要过量测判据（submit）；dashboard 批准要求上游设计图先批准。
 它是立绘视频的首帧（把它的 id 传给 char-stand-video 就是首尾帧相同的一段 idle 视频）。
 
-用法（从 Asset/ 项目根跑，解释器用系统 Python 的隔离模式：D:/python/python.exe -I）：
-  python -I .claude/scripts/standing_anchor.py measure --image <透明底 PNG>
+用法（在 game-builder 根下跑，仓根环境的隔离模式）：
+  uv run python -I .claude/scripts/standing_anchor.py measure --image <透明底 PNG>
       量一张图，打印 JSON：尺寸、透明占比、外接框、人物高、眼到脚底、YuNet 眼位、两个偏绿比例、sha256
-  python -I .claude/scripts/standing_anchor.py check --illus <IllusDesign id[,id…] [--json]
+  uv run python -I .claude/scripts/standing_anchor.py check --illus <IllusDesign id[,id…] [--json]
       每套着装的锚点状态：OK / 待审 / 待出图 / 待重出 / 不合格 / 无占位 / 异常 / 无设计图
-  python -I .claude/scripts/standing_anchor.py check --pending [--json]
+  uv run python -I .claude/scripts/standing_anchor.py check --pending [--json]
       全部设计图已出、还没有合格锚点的着装，按「可以出图 / 已有立绘视频 / 等审批 / 不合格 / 无设计图」分组
-  python -I .claude/scripts/standing_anchor.py ensure [--illus <id[,id…]> | --all] [--dry-run] [--json]
+  uv run python -I .claude/scripts/standing_anchor.py ensure [--illus <id[,id…]> | --all] [--dry-run] [--json]
       给还没有锚点节点的着装建占位（平静、static=1、固定姿势、status=0），已建但缺固定姿势的补齐。
       event-stager 建的最小占位（只有 variant_label/static/status）也靠它补齐。幂等，重跑无害。
-  python -I .claude/scripts/standing_anchor.py submit --illus <IllusDesign id[,id…]>
+  uv run python -I .claude/scripts/standing_anchor.py submit --illus <IllusDesign id[,id…]>
       把盘上量着合格的锚点登记进节点（写 prompt_path / image_path、status=10）。
       任一条件不全（锚点节点不在 / 设计图没出 / 提示词缺 / 图缺或不合格）这套就不写图。
-  python -I .claude/scripts/standing_anchor.py reset --illus <IllusDesign id[,id…]>
+  uv run python -I .claude/scripts/standing_anchor.py reset --illus <IllusDesign id[,id…]>
       把这套着装的锚点置 -1（设计图要重出之前用；还没出过图的保持 0）。
 退出码：check / ensure 0 全部就绪 / 1 有未就绪 / 2 有 id 查不到或状态异常（measure：文件不在）。
 写图的只有 ensure / submit / reset 三个子命令，其余只读。

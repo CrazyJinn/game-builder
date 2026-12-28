@@ -20,7 +20,7 @@
 3. **一条命令跑完一轮**，只渲染要看的机位：
 
    ```bash
-   D:/python/python.exe .claude/scripts/blend_run.py build,check,render --loc <loc> --scene <scene> …
+   uv run python .claude/scripts/blend_run.py build,check,render --loc <loc> --scene <scene> …
    ```
 
    小地点十秒上下。别的机位不渲染。

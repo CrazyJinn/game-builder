@@ -105,7 +105,7 @@ RETURN ch, app, ds
 #### 路径规则（两模式通用）
 
 - 统一路径：`06_角色美术/<char_id>/<ds_id>/prompt.md` 与 `设计图.png`（hexid 目录段——每版本独立 ds_id 目录，物理覆盖结构上不存在）。
-- 路径段 id→hexid：`python .claude/scripts/snowflake_base62.py -x <id1> <id2>`（或读图上已有 prompt_path 同目录推导）。
+- 路径段 id→hexid：`uv run python .claude/scripts/snowflake_base62.py -x <id1> <id2>`（或读图上已有 prompt_path 同目录推导）。
 
 ### 3. 保存结果（MERGE 兜底 + 写产物 + 推进 status）
 

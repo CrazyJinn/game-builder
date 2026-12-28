@@ -10,8 +10,8 @@ reject_repair.py — 驳回返修的范围护栏与执行（suggest-consumer 返
 apply：范围内语句单事务执行（cypher_exec 的连接），前后数一遍子树里的节拍 / 事实 / 认知，旁边落 `<建议>.applied.json`
 （执行 / 跳过的语句、原因、计数）——推进器把它带进 run 目录 rejects/ 的归档，这就是返修的留档。越界的不执行，由会话写进 needs_user。
 
-    python .claude/scripts/reject_repair.py scope --event <事件id> <建议.json> [--json]   # 只读：逐条分类
-    python .claude/scripts/reject_repair.py apply --event <事件id> <建议.json>            # 执行范围内语句 + 留档
+    uv run python .claude/scripts/reject_repair.py scope --event <事件id> <建议.json> [--json]   # 只读：逐条分类
+    uv run python .claude/scripts/reject_repair.py apply --event <事件id> <建议.json>            # 执行范围内语句 + 留档
 
 stdout 恒为一个 JSON 对象。退出码：0 完成 / 2 用法或文件问题 / 3 lint 未全 PASS（什么都不执行）/ 4 图库错误。
 本脚本不改 Event.status——返修之后推进器重出信封、重写小说、洗 ink，状态由信封工具 / 洗稿器 / dashboard 写。

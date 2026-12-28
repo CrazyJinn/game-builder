@@ -57,7 +57,7 @@ RETURN DISTINCT c, v;
 ### 2. 拆分对齐进图（幂等——每次配音前必跑）
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/script_splitter.py" split \
+uv run python "${CLAUDE_SKILL_DIR}/scripts/script_splitter.py" split \
   --section '<section_id>' \
   --report '.tmp/split-<stem>-sec<MM>.json'
 ```
@@ -75,7 +75,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/script_splitter.py" split \
 #### 3a. 挑行算任务（图查 say 行 status=0）
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/voice_bundler.py" tasks-from-graph \
+uv run python "${CLAUDE_SKILL_DIR}/scripts/voice_bundler.py" tasks-from-graph \
   --section '<section_id>' \
   -o '.tmp/voice-tasks-<stem>-sec<MM>.json'
 ```
@@ -85,7 +85,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/voice_bundler.py" tasks-from-graph \
 挑行后紧接着产**选绘候选池**（3b 的 LLM 读它做选绘判断）：
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/portrait_binder.py" candidates \
+uv run python "${CLAUDE_SKILL_DIR}/scripts/portrait_binder.py" candidates \
   --section '<section_id>' \
   -o '.tmp/portrait-candidates-<stem>-sec<MM>.json'
 ```
@@ -120,7 +120,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/portrait_binder.py" candidates \
 ### 3c. 应用选绘（确定性建边）
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/portrait_binder.py" apply \
+uv run python "${CLAUDE_SKILL_DIR}/scripts/portrait_binder.py" apply \
   --section '<section_id>' \
   --tasks '.tmp/voice-tasks-<stem>-sec<MM>.json'
 ```
@@ -147,7 +147,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/portrait_binder.py" apply \
 #### 5a. Qwen VoiceDesign ensure-ref（env/.venv-qwen）
 
 ```bash
-env/.venv-qwen/Scripts/python.exe "${CLAUDE_SKILL_DIR}/scripts/voice_clone_runner.py" ensure-ref \
+uv run python .claude/scripts/venv_run.py qwen "${CLAUDE_SKILL_DIR}/scripts/voice_clone_runner.py" ensure-ref \
   --profiles '.tmp/voice-profiles-<stem>-sec<MM>.json'
 ```
 
@@ -156,7 +156,7 @@ env/.venv-qwen/Scripts/python.exe "${CLAUDE_SKILL_DIR}/scripts/voice_clone_runne
 #### 5b. Qwen3 Base Voice Clone 逐句合成（env/.venv-qwen，输入 tts_text 变体承载情绪）
 
 ```bash
-env/.venv-qwen/Scripts/python.exe "${CLAUDE_SKILL_DIR}/scripts/voice_clone_runner.py" publish \
+uv run python .claude/scripts/venv_run.py qwen "${CLAUDE_SKILL_DIR}/scripts/voice_clone_runner.py" publish \
   '.tmp/voice-tasks-<stem>-sec<MM>.json' \
   --profiles '.tmp/voice-profiles-<stem>-sec<MM>.json'
 ```
@@ -168,7 +168,7 @@ env/.venv-qwen/Scripts/python.exe "${CLAUDE_SKILL_DIR}/scripts/voice_clone_runne
 ### 6. 行级结果写回图节点（bind-graph）
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/voice_bundler.py" bind-graph \
+uv run python "${CLAUDE_SKILL_DIR}/scripts/voice_bundler.py" bind-graph \
   --tasks '.tmp/voice-tasks-<stem>-sec<MM>.json' \
   --keys '<成功句的 key 逗号列表，失败句排除>'
 ```

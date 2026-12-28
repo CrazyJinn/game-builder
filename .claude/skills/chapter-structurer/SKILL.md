@@ -42,7 +42,7 @@ LIMIT 1
 - **已存在**：用其 `id`；本章叙事范围（时间窗/事件范围）由本次调用的入参给定。用户明示重做时进入重做流程（段 3 先清旧 has_section 边 + 删旧 Section 及其下游产物链）。
 - **不存在**（首次创建）：需从调用方获取 `title`/`chapter_no` 与本章叙事范围（时间窗 `yyyy-MM-dd~yyyy-MM-dd` 或事件清单，用于定位候选 Scene）；缺失则停止并提示。生成新 id：
   ```bash
-  python "${CLAUDE_SKILL_DIR}/../../scripts/snowflake_base62.py" -n 1 -q
+  uv run python "${CLAUDE_SKILL_DIR}/../../scripts/snowflake_base62.py" -n 1 -q
   ```
 
 #### 1b. 查候选 Scene + 前驱校验

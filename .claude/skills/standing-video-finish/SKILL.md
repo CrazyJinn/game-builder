@@ -48,10 +48,10 @@ standing-video-finish（本 skill）  抠像 → frames/（透明底成品帧）
 
 ## 怎么跑脚本
 
-所有命令在**项目根**执行，解释器用系统 Python 的隔离模式（本机 Git Bash 下裸 `python` 会解析到 Dashboard 的虚拟环境，缺 numpy、opencv）：
+所有命令在 game-builder 根下执行：
 
 ```bash
-PY=D:/python/python.exe; S="${CLAUDE_SKILL_DIR}/scripts"
+PY="uv run python"; S="${CLAUDE_SKILL_DIR}/scripts"
 $PY -I "$S/finish.py" show [--ids <ids>]
 ```
 

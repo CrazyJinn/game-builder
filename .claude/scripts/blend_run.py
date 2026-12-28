@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""blend_run.py —— 驱动（系统 Python，不进 Blender）：查图导出 Scene 事实 → 拉起 Blender 跑 build / check → 平面图叠机位 →
+"""blend_run.py —— 驱动（仓根环境，不进 Blender）：查图导出 Scene 事实 → 拉起 Blender 跑 build / check → 平面图叠机位 →
 拉起 Blender 渲染 → 写提示词 → 出图（i2i）；另报现状。
 
-用法（在 Asset 根下，用带 requests / PIL / neo4j 的解释器，Windows 上是 D:/python/python.exe）：
-    python .claude/scripts/blend_run.py <步[,步…]> --loc <hexid> [--scene <hexid> …] [--out <数据根>] [--force] [--yes]
+用法（在 game-builder 根下，以 `uv run python` 起头；仓根环境带 requests / PIL / neo4j）：
+    uv run python .claude/scripts/blend_run.py <步[,步…]> --loc <hexid> [--scene <hexid> …] [--out <数据根>] [--force] [--yes]
     步：build check plan section render prompt i2i status view ；all = build,check,plan,section,render,prompt（不含 i2i）
 
     build   组装 <工作目录>/<loc>.blend：空场景 → 平面图出外壳 → 依次跑 Spot 脚本，每次全量重建

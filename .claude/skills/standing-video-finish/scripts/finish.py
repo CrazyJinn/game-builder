@@ -1,7 +1,7 @@
 # 立绘视频的后半程（skill standing-video-finish 的编排）：已批准（status=11）的立绘视频 → 抠像 → 写 frames_path → 装进正式游戏；
 # 顺带把游戏里已经不再有效的立绘视频条目摘掉。不生成视频（归 char-stand-video），不审批（归 dashboard）。
 #
-# 用法（从项目根跑；解释器用系统 Python 的隔离模式）：
+# 用法（从 game-builder 根跑）：
 #   python -I finish.py show [--ids <视频id|立绘id|节id,…>] [--rekey] [--reinstall] [--json <路径>]     只读：列出范围内每一段的判定
 #   python -I finish.py run  [--ids …] [--rekey] [--reinstall] [--no-graph] [--dry-run]
 #     --ids        范围：视频 id / 立绘 id / 节 id，逗号分隔。不给 = 图里全部立绘视频（∪ 游戏清单里已装的条目）

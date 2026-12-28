@@ -19,7 +19,7 @@
 报警只报告、不拦截（lint 的返回值只是字符串清单）。
 
 命令行：`svg_plan.py <loc_hexid 或 svg> [--fit-viewbox] [--json <文件>] [--png <文件>]`——解析并打印报警；--fit-viewbox 把
-viewBox 改成刚好包住全部内容；预览图带了 --png 才画（不带 --png 不落盘）。单测：python -m pytest .claude/scripts/test_svg_plan.py -q
+viewBox 改成刚好包住全部内容；预览图带了 --png 才画（不带 --png 不落盘）。单测：uv run python -m pytest .claude/scripts/test_svg_plan.py -q
 """
 from __future__ import annotations
 

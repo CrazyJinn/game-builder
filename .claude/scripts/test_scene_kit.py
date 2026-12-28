@@ -1,7 +1,7 @@
 """test_scene_kit.py — scene_kit.py 单测：用假的 bpy / mathutils（fake_bpy.py）顶替，只验结构（命名、属性、坐标换算、场景属性 plan）。
 
 不代替 Blender 实跑：材质节点、渲染、真实 API 行为这里都没验。真实验证在生成机：blend_run.py build,check,plan --loc <hexid>。
-用 dashboard venv 跑：python -m pytest .claude/scripts/test_scene_kit.py -q
+在 game-builder 根下跑：uv run python -m pytest .claude/scripts/test_scene_kit.py -q
 """
 
 from __future__ import annotations

@@ -34,16 +34,16 @@ allowed-tools: Read, Bash
 ## 1. 怎么跑
 
 ```bash
-# 在本仓库根执行；python ≥ 3.10，图访问需 neo4j driver（Harness 下的脚本用 D:/python/python.exe）
+# 在 Harness 根下执行；python ≥ 3.10，图访问需 neo4j driver
 R=../Harness/ink-washer/scripts/ink_runner.py
 
-python $R status                                 # 节的清单：轻小说到了几个、事件 ink 批了几个、能不能拼
-python $R wash --event <event_id> [--dry-run]     # 洗事件：轻小说 → 事件级 ink，Event 1 → 10 待审（--dry-run 产物只落状态仓）
-python $R wash --events-ready                     # 图上轻小说已交、修订稿待重洗的事件挨个洗
-python $R assemble --section <section_id> [--full-branches] [--no-polish] [--dry-run]   # 拼节：就绪的节 → 节级 ink，Section 0 / -1 → 10
-python $R check --event <event_id>                # 对事件级 ink 跑门禁（零 LLM）
-python $R check --section <section_id>            # 对节级 ink 跑门禁（零 LLM）
-python $R relay --event <event_id> [--dry-run]   # 转写待审的事件级 ink：P5 角色的说话行改成代述行 `旁白:【角色名】:原话`（零 LLM、不写图）
+uv run python $R status                                 # 节的清单：轻小说到了几个、事件 ink 批了几个、能不能拼
+uv run python $R wash --event <event_id> [--dry-run]     # 洗事件：轻小说 → 事件级 ink，Event 1 → 10 待审（--dry-run 产物只落状态仓）
+uv run python $R wash --events-ready                     # 图上轻小说已交、修订稿待重洗的事件挨个洗
+uv run python $R assemble --section <section_id> [--full-branches] [--no-polish] [--dry-run]   # 拼节：就绪的节 → 节级 ink，Section 0 / -1 → 10
+uv run python $R check --event <event_id>                # 对事件级 ink 跑门禁（零 LLM）
+uv run python $R check --section <section_id>            # 对节级 ink 跑门禁（零 LLM）
+uv run python $R relay --event <event_id> [--dry-run]   # 转写待审的事件级 ink：P5 角色的说话行改成代述行 `旁白:【角色名】:原话`（零 LLM、不写图）
 ```
 
 - stdout 只有一个 JSON 对象，原样转述；过程日志走 stderr。一次洗稿通常一两分钟（调模型，可能重试几遍）。

@@ -74,7 +74,7 @@ ORDER BY spot_id LIMIT 200;
 **1c. 找平面图、解析**：`ls 07_场景美术/<loc_id>/`。有 `<loc_id>.svg` 就解析一遍（不进 Blender）：
 
 ```bash
-python .claude/scripts/svg_plan.py <loc_id> --json -
+uv run python .claude/scripts/svg_plan.py <loc_id> --json -
 ```
 
 拿到房间表（kind / 归属 / bbox / 面积 / ground）、门窗、分区、报警、`view_box`。对账三样：文件 `viewBox` 与解析 `view_box` 一致（不一致 = 没 `--fit-viewbox`）、svg 的 `data-spot` 集合与 1b 的 Spot 集合（多出的 Spot 要画房间，多出的房间要问）、贴室内房间的 `open` 场地是否写了 `data-ground`。
@@ -107,8 +107,8 @@ python .claude/scripts/svg_plan.py <loc_id> --json -
 **平面图落盘** → `--fit-viewbox` → 再解析一遍：报警除 W06 外清零才算画完。
 
 ```bash
-python .claude/scripts/svg_plan.py <loc_id> --fit-viewbox
-python .claude/scripts/svg_plan.py <loc_id>            # 复核报警
+uv run python .claude/scripts/svg_plan.py <loc_id> --fit-viewbox
+uv run python .claude/scripts/svg_plan.py <loc_id>            # 复核报警
 ```
 
 **Spot 补 description**（只补空值，多条用 `;` 分隔、`--multi` 单事务，写后读回）：

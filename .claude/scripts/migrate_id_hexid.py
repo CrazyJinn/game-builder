@@ -32,7 +32,7 @@
 （控制台会把语句里的新旧 id 都当级联目标去触发级联）。审计写 00_init/.migration_plan_<日期>_hexid.json，
 被改写的文本文件原文备份在 .cache/migration_hexid_backup/<日期>/（不入 git）。
 
-用法（Asset 根）：python -I .claude/scripts/migrate_id_hexid.py <子命令> […]
+用法（Asset 根）：uv run python -I .claude/scripts/migrate_id_hexid.py <子命令> […]
 退出码：0 正常 / 1 有问题（扫描命中清单外、verify 有 FAIL）/ 2 用法或环境错误。
 """
 

@@ -54,7 +54,7 @@ RETURN DISTINCT other, vd LIMIT 5;
 ```
 
 - **目标节点判定**：
-  - 若 `vd` 为空 → 生成新 snowflake id 作为 `VD_ID`（`python "${CLAUDE_SKILL_DIR}/../../scripts/snowflake_base62.py" -n 1 -q`），本次将新建；若存在 → `VD_ID = vd.id`，按 status 决定起点（`-1`/`0` 需重做）。
+  - 若 `vd` 为空 → 生成新 snowflake id 作为 `VD_ID`（`uv run python "${CLAUDE_SKILL_DIR}/../../scripts/snowflake_base62.py" -n 1 -q`），本次将新建；若存在 → `VD_ID = vd.id`，按 status 决定起点（`-1`/`0` 需重做）。
   - status≥10 → 已生产完成（`10` 且 `candidates_path` 非空 = **已在候选待选**，产物已落盘等 dashboard 采用；`11` 已批准），除非 `-1` 重做否则直接汇报跳过；`1`（历史中间态，仅文本）→ 视为未完成，走完整流程重新产出。
 - **角色类型判断**：
 
@@ -89,14 +89,14 @@ rm -f '14_声音设计/<char_id>/ref.wav'
 # 写 99_game/data/.cache/voice-candidates-<角色名>.json，内容：
 # { "<角色名>": { "instruct": "<instruct>", "ref_text": "<ref_text>", "candidates_dir": "14_声音设计/<char_id>/candidates", "count": 3 } }
 
-env/.venv-qwen/Scripts/python.exe "${CLAUDE_SKILL_DIR}/../section-voice-publisher/scripts/voice_clone_runner.py" design-candidates \
+uv run python .claude/scripts/venv_run.py qwen "${CLAUDE_SKILL_DIR}/../section-voice-publisher/scripts/voice_clone_runner.py" design-candidates \
   --profiles '99_game/data/.cache/voice-candidates-<角色名>.json'
 ```
 
 **③ audition**（每候选 3 情绪试听「平静/高兴/愤怒」，Qwen3 Base Voice Clone **xvec 通道**：`create_voice_clone_prompt(ref, ref_text=None, x_vector_only_mode=True)` + `generate_voice_clone`——仅提取说话人向量克隆音色、不迁移 ref（平静长句）的韵律；**无 instruct 通道，情绪演绎由试听句文本语义主导**——icl 韵律迁移会压制文本语气，xvec 才能暴露音色的情绪域表现，情绪试听名实相符）：
 
 ```bash
-env/.venv-qwen/Scripts/python.exe "${CLAUDE_SKILL_DIR}/../section-voice-publisher/scripts/voice_clone_runner.py" audition \
+uv run python .claude/scripts/venv_run.py qwen "${CLAUDE_SKILL_DIR}/../section-voice-publisher/scripts/voice_clone_runner.py" audition \
   --manifest '14_声音设计/<char_id>/candidates/candidates.json'
 ```
 

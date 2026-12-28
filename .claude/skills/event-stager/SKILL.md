@@ -25,8 +25,8 @@ Event 在图上没有 description 字段：拆拍的依据是共识文档里的 
 ## 前置
 
 ```bash
-CYPHER_EXEC="python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py"
-PREFLIGHT="python ${CLAUDE_SKILL_DIR}/scripts/preflight.py"          # 前置核验（双入口：--consensus / 图内 selector）
+CYPHER_EXEC="uv run python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py"
+PREFLIGHT="uv run python ${CLAUDE_SKILL_DIR}/scripts/preflight.py"          # 前置核验（双入口：--consensus / 图内 selector）
 OUTPUT_DIR="02_剧情数据"
 ```
 

@@ -3,7 +3,7 @@
 覆盖:gen 强度标记 / check 双形态 kind 容错·按 id 比对(kind 变化不 stale) / sub 行指纹(改·删·增皆 stale) /
 两份副本字节一致 /
 freshness 指数衰减·S 重置·跨章·自由节·kl 非法·从未消费。
-fixture 在 tmp 目录构造小说树,不读 25_剧本 真实数据。用 dashboard venv 跑:uv run pytest / python -m pytest。
+fixture 在 tmp 目录构造小说树,不读 25_剧本 真实数据。在 game-builder 根下跑：uv run python -m pytest。
 """
 
 from __future__ import annotations

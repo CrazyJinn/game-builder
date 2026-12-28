@@ -32,19 +32,19 @@ allowed-tools: Read, Bash
 ## 1. 怎么跑
 
 ```bash
-# 入口脚本相对本仓库根：../Harness/tabletop-dialoguer/scripts/tabletop_runner.py（环境变量 TABLETOP_RUNNER 可覆盖）
-R=python "${TABLETOP_RUNNER:-<本仓库根>/../Harness/tabletop-dialoguer/scripts/tabletop_runner.py}"
+# 在 Harness 根下执行。入口脚本：tabletop-dialoguer/scripts/tabletop_runner.py（环境变量 TABLETOP_RUNNER 可覆盖）
+R="${TABLETOP_RUNNER:-tabletop-dialoguer/scripts/tabletop_runner.py}"
 
-python $R status                                   # 待跑团的事件清单（状态、草稿在不在）与守护进程进度
-python $R run --event <event_id> --dry-run         # 干跑：零 LLM 调用，当场出结果
-python $R run --event <event_id>                   # 正式跑这一个事件：等最多 9 分钟，超时后守护进程继续在后台跑
-python $R run --event <event_id> --fresh --detach  # 丢弃旧 run 从头跑，派生后立即返回
-python $R consume                                  # 全部待跑团的事件，派生守护进程后立即返回
-python $R status --event <event_id> --wait-min 9   # 等到这个事件出结果
-python $R abort --event <event_id> | --all         # 请求在当前这一步之后停下
-python $R pick <choice_id> <option_n>              # 周目里落子（选项序 = label 字典序的 1 基序号）
-python $R doctor [--event <event_id>] [--ping]     # 上线前自检；--ping 另发一次最小请求验证端点、协议与 key
-python $R materials --event <event_id> > <文件>.json   # 只输出该事件的素材圈定（Q5）JSON 数组，给 chapter-dialoguer 的指纹自检当 --in；零 LLM 调用、不写图
+uv run python $R status                                   # 待跑团的事件清单（状态、草稿在不在）与守护进程进度
+uv run python $R run --event <event_id> --dry-run         # 干跑：零 LLM 调用，当场出结果
+uv run python $R run --event <event_id>                   # 正式跑这一个事件：等最多 9 分钟，超时后守护进程继续在后台跑
+uv run python $R run --event <event_id> --fresh --detach  # 丢弃旧 run 从头跑，派生后立即返回
+uv run python $R consume                                  # 全部待跑团的事件，派生守护进程后立即返回
+uv run python $R status --event <event_id> --wait-min 9   # 等到这个事件出结果
+uv run python $R abort --event <event_id> | --all         # 请求在当前这一步之后停下
+uv run python $R pick <choice_id> <option_n>              # 周目里落子（选项序 = label 字典序的 1 基序号）
+uv run python $R doctor [--event <event_id>] [--ping]     # 上线前自检；--ping 另发一次最小请求验证端点、协议与 key
+uv run python $R materials --event <event_id> > <文件>.json   # 只输出该事件的素材圈定（Q5）JSON 数组，给 chapter-dialoguer 的指纹自检当 --in；零 LLM 调用、不写图
 ```
 
 - **配置**：工具读 Harness 根的 `settings.json`（与 Asset、Dashboard 各自在仓库根放一份的惯例一致；`--settings <路径>` / 环境变量 `TABLETOP_SETTINGS` 可以另指一份）。草稿默认写 Harness 根下的 `24_跑团草稿/`，不用配（`tabletop.draft_root` 可改）。

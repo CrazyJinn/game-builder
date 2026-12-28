@@ -8,12 +8,25 @@ dependencies = []
 [project.optional-dependencies]
 graph = ["neo4j>=5.20"]
 
+[dependency-groups]
+dev = ["pytest>=8"]
+skills = ["requests", "numpy", "pillow", "opencv-python", "neo4j>=5.20"]
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["gamebuilder"]
+
+# `uv sync` / `uv run` 默认带上的组：skill 脚本靠仓根的环境运行
+[tool.uv]
+default-groups = ["dev", "skills"]
+
+# 包索引走清华镜像
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
 
 [tool.pytest.ini_options]
 testpaths = [".claude/scripts", "tests"]

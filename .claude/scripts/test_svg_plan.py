@@ -3,7 +3,7 @@
 覆盖：两层平面图的解析（楼层、层高、地面高度、房间、区域名、坐标翻转）、干净平面图零报警、
 各类报警（重叠、门窗离墙、上层开门通向室外、归属、Spot 跨楼层、楼层在图上叠在一起、不支持的
 transform 与形状、隐式单层、外景缺敞开区域）、平面 PNG 与视锥叠加、命令行入口。
-用 dashboard venv 跑：python -m pytest .claude/scripts/test_svg_plan.py -q
+在 game-builder 根下跑：uv run python -m pytest .claude/scripts/test_svg_plan.py -q
 """
 
 from __future__ import annotations

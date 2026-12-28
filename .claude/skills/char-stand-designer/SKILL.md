@@ -100,7 +100,7 @@ python -I "${CLAUDE_SKILL_DIR}/../../scripts/motion_spec.py" --check '<MOTION_PA
 立绘要求模型直出透明 PNG（prompt 画风段固化英文透明措辞）。生成产物**必须先过透明校验**才进入保存结果步——不透明产物禁止写图：
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/check_transparency.py" '<IMAGE_PATH>'
+uv run python "${CLAUDE_SKILL_DIR}/scripts/check_transparency.py" '<IMAGE_PATH>'
 ```
 
 判据：**alpha=0 像素占比 > 1%**（gpt-image 系主体 alpha≈253，不能用 alpha<255 判定）。
@@ -153,7 +153,7 @@ SET stand.prompt_path = '<PROMPT_PATH>',
 4. **并发出图+校验+写图（一条命令，长耗时建议后台跑）**：
 
    ```bash
-   python "${CLAUDE_SKILL_DIR}/scripts/stand_batch.py" \
+   uv run python "${CLAUDE_SKILL_DIR}/scripts/stand_batch.py" \
      --tasks '.tmp/stand-batch-<stem>-sec<MM>.json' [--workers 3]
    ```
 

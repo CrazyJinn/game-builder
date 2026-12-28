@@ -36,7 +36,7 @@ allowed-tools: Read, Bash, Write, Edit, Skill
 前置：该节 Section.status=11 且已拆分（图有行）。跑：
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/ambient_tasks.py" --section '<section_id>' -o '.tmp/ambient-jobs-<stem>-sec<MM>.json'
+uv run python "${CLAUDE_SKILL_DIR}/scripts/ambient_tasks.py" --section '<section_id>' -o '.tmp/ambient-jobs-<stem>-sec<MM>.json'
 ```
 
 0 条待产行（全 10/11）→ 直接汇报跳过。
@@ -74,9 +74,9 @@ curl -s "https://freesound.org/people/<user>/sounds/<id>/" -H "User-Agent: Mozil
 
 ```bash
 # ① 生成单候选（10s 原生段 .tmp/ambient/<track>_c1.wav；模型 ~8GB 一次加载批量跑，count 默认 1）
-env/.venv-audiofly/Scripts/python.exe "${CLAUDE_SKILL_DIR}/scripts/ambient_fly.py" jobs '.tmp/ambient-jobs-<stem>-sec<MM>.json'
+uv run python .claude/scripts/venv_run.py audiofly "${CLAUDE_SKILL_DIR}/scripts/ambient_fly.py" jobs '.tmp/ambient-jobs-<stem>-sec<MM>.json'
 # ② 候选出来即 finalize（音床：全长 ~10s 原样无淡入淡出；点状语义误判可 --kind sfx --cut 1.5）
-env/.venv-audiofly/Scripts/python.exe "${CLAUDE_SKILL_DIR}/scripts/ambient_fly.py" finalize \
+uv run python .claude/scripts/venv_run.py audiofly "${CLAUDE_SKILL_DIR}/scripts/ambient_fly.py" finalize \
   '.tmp/ambient/<track>_c<N>.wav' '<jobs 内 master_path>' --kind bed
 ```
 
@@ -88,7 +88,7 @@ env/.venv-audiofly/Scripts/python.exe "${CLAUDE_SKILL_DIR}/scripts/ambient_fly.p
 
 ```bash
 # 校验：ls 母带文件存在且 >10KB，任一缺失停止不写图
-python .claude/scripts/cypher_exec.py --stdin --multi <<'EOF'
+uv run python .claude/scripts/cypher_exec.py --stdin --multi <<'EOF'
 MATCH (l:LineAudio {id:'<node_id>'}) SET l.ambient_track='<track>', l.master_path='<master_path>', l.status=10;   // ← 字段名以 00_init/Schema/剧情/LineAudio.md 字段表为准，表外不加
 EOF
 ```
@@ -96,7 +96,7 @@ EOF
 **bed 行另带 prompt 持久化**（AudioFly 链专用；sfx 行不写 prompt——Freesound 下载链的素材登记在 SOURCES.md）：
 
 ```bash
-python .claude/scripts/cypher_exec.py --stdin --multi <<'EOF'
+uv run python .claude/scripts/cypher_exec.py --stdin --multi <<'EOF'
 MATCH (l:LineAudio {id:'<node_id>'}) SET l.ambient_track='<track>', l.master_path='<master_path>', l.prompt='<英文prompt>', l.status=10;
 EOF
 ```

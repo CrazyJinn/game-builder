@@ -30,10 +30,10 @@ allowed-tools: Read, Bash, Write, Edit
 
 ## 怎么跑脚本
 
-本 skill 的检查脚本是项目根的 `standing_anchor.py`（锚点占位的建立 / 登记与合格判据，和检查锚点的 `char-stand-video` 共用一份）。它要 numpy、Pillow、opencv，本机 Git Bash 下裸 `python` 会解析到 Dashboard 的虚拟环境——用系统 Python 的隔离模式，在**项目根**执行：
+本 skill 的检查脚本是 `.claude/scripts/standing_anchor.py`（锚点占位的建立 / 登记与合格判据，和检查锚点的 `char-stand-video` 共用一份）。它要 numpy、Pillow、opencv，在 game-builder 根下以 `uv run python` 执行：
 
 ```bash
-PY=D:/python/python.exe; A="${CLAUDE_SKILL_DIR}/../../scripts/standing_anchor.py"
+PY="uv run python"; A="${CLAUDE_SKILL_DIR}/../../scripts/standing_anchor.py"
 $PY -I "$A" check --illus '<IllusDesign id[,id…]>' [--json]     # 只读：锚点状态
 $PY -I "$A" ensure --illus '<IllusDesign id[,id…]>'             # 写图：建锚点占位 / 补固定姿势（幂等）
 $PY -I "$A" reset --illus '<IllusDesign id[,id…]>'              # 写图：把锚点置 -1（设计图重出前用）

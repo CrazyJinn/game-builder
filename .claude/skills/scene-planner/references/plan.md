@@ -141,14 +141,14 @@ Spot 的 `dsl_path` 登记 Spot 脚本路径，以 `.build.py` 结尾 = 已建�
 
 ## 5. 命令
 
-在项目根下跑，用带 requests、numpy、PIL 的 python（Windows 上 `D:/python/python.exe`，本机可用 dashboard 的 venv）。
+在 game-builder 根下跑，以 `uv run python` 起头（仓根环境带 requests、numpy、PIL）。
 
 ```bash
-python .claude/scripts/svg_plan.py <loc_hexid 或 x.svg>            # 解析 + 报警 + 平面预览（不依赖 Blender）
-python .claude/scripts/svg_plan.py <loc_hexid> --fit-viewbox       # viewBox 改成刚好包住全部内容；画完 / 挪完房间跑一次
-python .claude/scripts/svg_plan.py <loc_hexid> --styled-svg -      # 给人看的整图：房间填色、门窗着色、区域名与尺寸；--here <spot_hexid> 红框那间房
-python .claude/scripts/svg_plan.py <loc_hexid> --json -            # 结构化结果（房间 bbox / 门窗 / 报警 / view_box）
-python .claude/scripts/blend_run.py build,plan,section --loc <loc_hexid>   # 生成机：外壳 + 平面图叠机位 + 剖面图，不需要 Spot 脚本
+uv run python .claude/scripts/svg_plan.py <loc_hexid 或 x.svg>            # 解析 + 报警 + 平面预览（不依赖 Blender）
+uv run python .claude/scripts/svg_plan.py <loc_hexid> --fit-viewbox       # viewBox 改成刚好包住全部内容；画完 / 挪完房间跑一次
+uv run python .claude/scripts/svg_plan.py <loc_hexid> --styled-svg -      # 给人看的整图：房间填色、门窗着色、区域名与尺寸；--here <spot_hexid> 红框那间房
+uv run python .claude/scripts/svg_plan.py <loc_hexid> --json -            # 结构化结果（房间 bbox / 门窗 / 报警 / view_box）
+uv run python .claude/scripts/blend_run.py build,plan,section --loc <loc_hexid>   # 生成机：外壳 + 平面图叠机位 + 剖面图，不需要 Spot 脚本
 ```
 
 - **对仓库里的 svg 跑 `svg_plan.py` 必须显式 `--png` 指到 scratch**：缺省写 `<x>.png`，会落进 `07_场景美术/`。

@@ -3,7 +3,7 @@
 
 blend 里各 Scene 共存，灯与变体物件是叠在一起的，直接打开会看到所有灯同时亮、新旧显示器重叠。
 经 blend_run.py view 拉起，不用手点：
-    python .claude/scripts/blend_run.py view --loc <hexid> --scene <hexid>
+    uv run python .claude/scripts/blend_run.py view --loc <hexid> --scene <hexid>
 """
 import sys
 from pathlib import Path

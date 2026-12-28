@@ -21,7 +21,7 @@
   - 集合 shell / spot_<spot> / lights_<scene>；相机 cam_<scene>；物件 <spot>_<id>。
   - 物件、相机、灯组上的自定义属性是 check 与 render 读的全部信息。
 
-单测（假 bpy，只验结构，不代替 Blender 实跑）：python -m pytest .claude/scripts/test_scene_kit.py -q
+单测（假 bpy，只验结构，不代替 Blender 实跑）：uv run python -m pytest .claude/scripts/test_scene_kit.py -q
 """
 import json
 import math

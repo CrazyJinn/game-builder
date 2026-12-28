@@ -101,11 +101,11 @@ ORDER BY start_time, ord, id
 **必过指纹自检**（草稿是纯文件产物，新鲜度由内容指纹保证——status 只标记「产出过 / 批过」，不实时反映素材变动）。逐个成员事件各做一次：
 
 ```bash
-# 路径相对 Asset 根；零 LLM 调用、不写图。R = ../Harness/tabletop-dialoguer/scripts/tabletop_runner.py
+# 都在 game-builder 根下执行；零 LLM 调用、不写图。R = ../Harness/tabletop-dialoguer/scripts/tabletop_runner.py
 # 1) 圈定素材（与 tabletop-dialoguer 守护进程同一条查询——直接调它的子命令取，不手抄 Cypher）
-python $R materials --event <事件id> > .tmp/novelist/<sec_id>_<事件id>_materials.json
+uv run --project ../Harness python $R materials --event <事件id> > .tmp/novelist/<sec_id>_<事件id>_materials.json
 # 2) 自检（同源脚本,归一化规则与生成侧一致;参数名 --novel 是脚本的历史命名,传的就是这个事件的 跑团草稿.md）
-python "${CLAUDE_SKILL_DIR}/../../scripts/fingerprint.py" check --novel "<土壤根>/<draft_path>" --in .tmp/novelist/<sec_id>_<事件id>_materials.json
+uv run python "${CLAUDE_SKILL_DIR}/../../scripts/fingerprint.py" check --novel "<土壤根>/<draft_path>" --in .tmp/novelist/<sec_id>_<事件id>_materials.json
 ```
 
 - **全部 exit 0（新鲜）** → 草稿可用，进入段 2 打磨。圈定内未标注（未使用）的素材不算 stale，属常态。
@@ -164,7 +164,7 @@ python "${CLAUDE_SKILL_DIR}/../../scripts/fingerprint.py" check --novel "<土壤
 #### 台词层量化自检（ink_line_lint，常规创作与填充模式均必过）
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/ink_line_lint.py <台词.ink> --novel <草稿1> --novel <草稿2> … [--inner <控制者轨名>]
+uv run python "${CLAUDE_SKILL_DIR}/scripts/ink_line_lint.py <台词.ink> --novel <草稿1> --novel <草稿2> … [--inner <控制者轨名>]
 ```
 
 程序判方言规范「量化门禁」的各条——旁白行长、旁白连排、旁白多于说话、内心轨与 sfx 的量，阈值取规范默认值表里的数，命令行参数可以放宽——外加只属于跑团车道的**搬运率**：旁白与内心轨行对草稿原句的搬运，比对源是这个节全部成员事件的草稿，`--novel` 每份草稿传一次，上限同在默认值表。规则本身不在本 skill：脚本调的是方言规范的机器侧实现。**exit 1 = 门禁拦截**——逐条看违规明细就地修后重跑至 PASS；填充模式扩写行同样受检。书面腔内心轨无法程序判，人工按控制者 LS 抽检。
@@ -174,7 +174,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/ink_line_lint.py <台词.ink> --novel <草�
 1. Read 台词.ink 全文 + 出场角色 LanguageStyle（同 1b 查询——扩写的语言风格依据）+ 成员事件的草稿（1b-2 的查询给出清单与顺序；填充模式不做指纹自检）。
 2. 逐个 `llm:` 占位：按**上下文**（前后文 + 占位提示语 + 成员事件草稿里对应的那一拍 + 角色 LanguageStyle + 情感弧）扩写为正式 `旁白:` / `角色名:` 行——可一拆多行（如一句占位扩成旁白+对话），扩写内容须完全兑现提示语意图并丰满。
 3. **替换写回**：占位行删除、扩写行就位；**其余已有行（含场景块/bed±/sfx/选择/分支/结局）一字不动**——这是手改保护，违者破坏用户内容。
-4. 自检：对写回文件跑 `parse_ink`（0 报错、llm_hints 空、bed 配对闭合——Bash `python -c "import sys; sys.path.insert(0, '<skill>/../section-voice-publisher/scripts'); import script_splitter as sp; p=sp.parse_ink('<ink_path>'); assert not p['llm_hints']; print(p['rows'].__len__(), 'rows')" ` 或等价方式）。
+4. 自检：对写回文件跑 `parse_ink`（0 报错、llm_hints 空、bed 配对闭合——Bash `uv run python -c "import sys; sys.path.insert(0, '<skill>/../section-voice-publisher/scripts'); import script_splitter as sp; p=sp.parse_ink('<ink_path>'); assert not p['llm_hints']; print(p['rows'].__len__(), 'rows')" ` 或等价方式）。
 5. **写回定稿态**（sec.status=10 重审——扩写为实质内容变更，统一回待审关口，只写此字段）：
 
 ```cypher

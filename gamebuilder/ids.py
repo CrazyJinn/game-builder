@@ -6,7 +6,7 @@ ids — 雪花算法 Base62 ID 与 hexid 互转（game-builder 共享库）。
 
 结构（64 bit）: 1 符号位 0 | 41 位毫秒时间戳（相对 custom_epoch）| 10 位机器 ID | 12 位序列号。
 
-CLI：python .claude/scripts/snowflake_base62.py -n 1 -q   # 安静模式，每行一个 id（hexid）
+CLI：uv run python .claude/scripts/snowflake_base62.py -n 1 -q   # 安静模式，每行一个 id（hexid）
 """
 
 

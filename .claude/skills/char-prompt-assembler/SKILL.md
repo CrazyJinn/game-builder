@@ -120,7 +120,7 @@ allowed-tools: Read, Bash, Write, Edit
 组装（两份产出，同一语义源，一次完成；`gender` 决定 motion.md 英文里的 she/he）：
 
 1. **立绘 md**：章节结构固定 `## 主体`（含朝向）→ `### 表情`（眼睛/眉毛/嘴巴/头部）→ `### 动作与姿态`（手部/下肢/情绪参考）→ `## 画风`（分辨率取美术风格.md「立绘」条目动态提取）→ 固定透明背景行（原样写入一字不改）：`**背景**：主体完整居中，fully transparent background with alpha channel, no background elements, no cast shadow on background`。**姿势段按落定态写**（编写要点见模板：手势已到位、不写「正要/快要」、不朝镜头、嘴部静态口型、幅度上限=可保持）。朝向在主体段写明，并从枚举取值（front / three-quarter / side / back）写进 motion.md 的 `orientation`，两处必须一致。
-2. **motion.md**：`orientation` / `motion_tier`（S 小情绪单部位 / M 中等 2~3 部位 / L 强情绪或举手大跨步）/ `end_pose`（末帧姿势英文，姿势段的直接派生、朝向显式）/ `transition`（锚点姿势→末帧：表情先变→头/上身→手到位→收在末帧，2~4 个先后小变化一句写完，不写时间词）/ `moving_hold`（可选，仅 L 档：到达末帧后的眨眼/呼吸微动）。**帧数不写**（消费方按档位派生）。写完自查：`python -I .claude/scripts/motion_spec.py --check <motion_path>`（校验不过不落图；调用方 `char-stand-designer` 的 preflight 会再校验一次）。
+2. **motion.md**：`orientation` / `motion_tier`（S 小情绪单部位 / M 中等 2~3 部位 / L 强情绪或举手大跨步）/ `end_pose`（末帧姿势英文，姿势段的直接派生、朝向显式）/ `transition`（锚点姿势→末帧：表情先变→头/上身→手到位→收在末帧，2~4 个先后小变化一句写完，不写时间词）/ `moving_hold`（可选，仅 L 档：到达末帧后的眨眼/呼吸微动）。**帧数不写**（消费方按档位派生）。写完自查：`uv run python -I .claude/scripts/motion_spec.py --check <motion_path>`（校验不过不落图；调用方 `char-stand-designer` 的 preflight 会再校验一次）。
 3. **锚点分支**（`static=1`）：**站姿按角色性格写，骨架与硬约束固定**（规则、手位取值表与完整示例见模板「锚点分支」）——三个槽位（手位 / 重心与下肢 / 头部与神态）依据 `character.vibe`、五维、这套着装里确实有的东西来填；节点上的 `vibe` 只是通用调性，不原样抄进主体句。motion.md 的 `orientation: front`、`end_pose` = 站姿的英文直译，`motion_tier` / `transition` 沿用节点已有 motion.md 的值（没有就用模板的默认 idle 句，`M` 档）；无 `moving_hold`。
 4. **手持物品与交互禁令**（沿旧）：参考图已有的手持物品不丢失不改变不新增；不描述手持物本身；手部仅限自体姿态；vibe 里的交互情节只领会情绪不转化为动作。
 5. 透明触发需措辞与 API 参数双在场——调用方生成时须同时传 `--background transparent`（png 已由 infra-image-generator 全局强制）。

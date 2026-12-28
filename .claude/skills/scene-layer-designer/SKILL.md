@@ -50,7 +50,7 @@ RETURN l, sp, s, layers;
 - **所需图层**：按 scene_type 查映射表，以 [场景美术/边.md](../../../00_init/Schema/场景美术/边.md)「scene_type 与所需图层」为准。当前只实现 `background`：命中 floor / decor / mask 时在汇报里说明并跳过，不生成产物、不建节点。
 - **目标图层**：对比所需图层与已有图层，按上面的状态表定起点；缺的 layer_type 生成新 snowflake id：
   ```bash
-  python "${CLAUDE_SKILL_DIR}/../../scripts/snowflake_base62.py" -n <缺几个> -q
+  uv run python "${CLAUDE_SKILL_DIR}/../../scripts/snowflake_base62.py" -n <缺几个> -q
   ```
 - 记下 `l.id` / `sp.id` / `s.id`：产物路径段用它们，图上 `n.id` 就是 hexid；name 仅展示，目录不锚 name。
 - **分流看源 Spot 的 `sp.dsl_path`**（Scene 节点不持有它）：以 `.build.py` 结尾走 Blender 链，是下文的主流程；为空走模式 A——没建模的 Spot 的回退面，见 [references/mode-a.md](references/mode-a.md)。
@@ -60,7 +60,7 @@ Spot 的 name / kind / description 是空间语义来源；Scene 的 vibe / deco
 #### 前置门（Blender 链，出图前必跑）
 
 ```bash
-D:/python/python.exe ${CLAUDE_SKILL_DIR}/../../scripts/blend_run.py status --loc <l.id>
+uv run python ${CLAUDE_SKILL_DIR}/../../scripts/blend_run.py status --loc <l.id>
 ```
 
 在输出里找本机位那一行 `STATUS <scene_id> <名> gate=… render=… layer=… spot=<sp.id>`：
@@ -72,14 +72,14 @@ D:/python/python.exe ${CLAUDE_SKILL_DIR}/../../scripts/blend_run.py status --loc
 | `gate` | `NOCHECK` | 还没跑过门禁，或 `render` 是 `missing` / `stale`：先跑 2.1 的 `all` |
 | `layer` | `10` / `11` | 待审或已批。这个机位不该被派到，驱动也不让重出（见 2.3）。图批没批只看这个 status |
 
-Windows 上用 `D:/python/python.exe`：PATH 上的 `python` 是 Dashboard 的虚拟环境，没有 requests、numpy、PIL。别的系统用带这几样的 `python3`。
+命令在 game-builder 根下以 `uv run python` 起头（仓根环境带 requests、numpy、PIL、neo4j）。
 
 ### 2. 完成任务
 
 #### 2.1 渲染与提示词
 
 ```bash
-D:/python/python.exe ${CLAUDE_SKILL_DIR}/../../scripts/blend_run.py all --loc <l.id> --scene <s.id>     # build → check → plan → section → render（只渲染本机位）→ prompt，不花钱
+uv run python ${CLAUDE_SKILL_DIR}/../../scripts/blend_run.py all --loc <l.id> --scene <s.id>     # build → check → plan → section → render（只渲染本机位）→ prompt，不花钱
 ```
 
 组装、读数、平面图叠机位、剖面图、渲染、提示词一次跑完。产物目录是 `07_场景美术/<l.id>/<sp.id>/<s.id>/background/`，诊断图与总览在工作目录 `.tmp/scene-bg/<l.id>/`。读输出：
@@ -103,7 +103,7 @@ D:/python/python.exe ${CLAUDE_SKILL_DIR}/../../scripts/blend_run.py all --loc <l
 交互式直呼：用户看过参考图点头之后才出。无人值守：推进器运行内的出图自动出，不加付费闸。
 
 ```bash
-D:/python/python.exe ${CLAUDE_SKILL_DIR}/../../scripts/blend_run.py i2i --loc <l.id> --scene <s.id> --yes
+uv run python ${CLAUDE_SKILL_DIR}/../../scripts/blend_run.py i2i --loc <l.id> --scene <s.id> --yes
 ```
 
 以 `render.png` 为参考、`prompt.md` 为提示词出成图 `background.png`。出图只走这一条命令（它内部调 `infra-image-generator` 的 `ofoxai_api.py`，一张参考图、1536×1024），不绕过它手调接口。读输出：
@@ -140,7 +140,7 @@ D:/python/python.exe ${CLAUDE_SKILL_DIR}/../../scripts/blend_run.py i2i --loc <l
 **先校验产物**：`background.png` 在、能打开、1536×1024。不在或打不开就不写图——图与文件系统不能漂移：
 
 ```bash
-D:/python/python.exe -c "from PIL import Image; im = Image.open(r'07_场景美术/<l.id>/<sp.id>/<s.id>/background/background.png'); print(im.size)"
+uv run python -c "from PIL import Image; im = Image.open(r'07_场景美术/<l.id>/<sp.id>/<s.id>/background/background.png'); print(im.size)"
 ```
 
 `prompt.md` 与 `background.png` 都在 `07_场景美术/<l.id>/<sp.id>/<s.id>/background/`，同层配对。对每个 background 图层一次性写入（节点不存在则兜底创建）：

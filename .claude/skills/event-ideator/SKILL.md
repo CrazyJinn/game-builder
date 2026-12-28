@@ -25,8 +25,8 @@ allowed-tools: Read, Bash, Write
 ## 前置
 
 ```bash
-CYPHER_EXEC="python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py"
-NBHD="python ${CLAUDE_SKILL_DIR}/scripts/neighborhood.py"             # 锚点关系查询（双锚连通性）
+CYPHER_EXEC="uv run python ${CLAUDE_SKILL_DIR}/../../scripts/cypher_exec.py"
+NBHD="uv run python ${CLAUDE_SKILL_DIR}/scripts/neighborhood.py"             # 锚点关系查询（双锚连通性）
 OUTPUT_DIR="02_剧情数据"
 ```
 

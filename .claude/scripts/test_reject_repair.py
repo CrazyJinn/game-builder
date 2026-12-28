@@ -2,7 +2,7 @@
 
 覆盖：子树内的节拍 / 事实 / 认知可改可加可删；别的节点只许当挂边端点；改 Event 身份字段 / 动子树外节点 / 新建禁建标签 /
 没按 id 锚定 → 越界；入管线的 coalesce 写法放行；条目里混一条越界整条跳过；lint 没全 PASS 什么都不执行。
-用 dashboard venv 跑：python -m pytest .claude/scripts/test_reject_repair.py -q
+在 game-builder 根下跑：uv run python -m pytest .claude/scripts/test_reject_repair.py -q
 """
 
 from __future__ import annotations

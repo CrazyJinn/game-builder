@@ -3,7 +3,7 @@
 
 Cypher 只在这个文件里出现，字段名以 00_init/Schema/角色美术/StandingVideo.md 与 边.md 为准。
 
-用法（都从项目根跑，解释器用系统 Python 的隔离模式）：
+用法（都从 game-builder 根跑）：
   python -I graph.py show    --ids <立绘id|节id|视频id,...> [--plan <plan.json 路径>]   只读：列出要做的立绘与它们的视频节点；
                                                                                           角色不是 P0 / P1 的立绘摘出清单，记在 plan 的 excluded 键
   python -I graph.py create  --plan <plan.json>                                      给已批准且没有视频节点的立绘建节点（status=0）；角色不是 P0 / P1 的不建

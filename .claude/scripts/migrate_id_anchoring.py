@@ -11,11 +11,11 @@
   阶段②改完代码后单独执行）。
 
 用法（项目根）：
-  python .claude/scripts/migrate_id_anchoring.py --dry-run              # 全域计划
-  python .claude/scripts/migrate_id_anchoring.py --domain 06            # 单域执行
-  python .claude/scripts/migrate_id_anchoring.py --domain all           # 全域执行
-  python .claude/scripts/migrate_id_anchoring.py --verify               # 迁移后断言
-  python .claude/scripts/migrate_id_anchoring.py --rollback <plan.json>
+  uv run python .claude/scripts/migrate_id_anchoring.py --dry-run              # 全域计划
+  uv run python .claude/scripts/migrate_id_anchoring.py --domain 06            # 单域执行
+  uv run python .claude/scripts/migrate_id_anchoring.py --domain all           # 全域执行
+  uv run python .claude/scripts/migrate_id_anchoring.py --verify               # 迁移后断言
+  uv run python .claude/scripts/migrate_id_anchoring.py --rollback <plan.json>
 """
 
 import argparse
