@@ -5,7 +5,7 @@ description: |
   （Harness 的 26_事件工坊/ink/<事件hexid>.ink，Event.status 1 / 2 → 10，人在 dashboard 事件页审）；拼节——把一个节成员事件已批（Event.status = 11）的事件级 ink 拼成节级 台词.ink
   （一份装下全部分支：零 LLM 拼装 + 模型受控润色，改动逐条报告；硬门禁通过才写到本仓库的 25_剧本/ch<NN>/sec<MM>/台词.ink，Section.status 0 / -1 置 10，
   人在 dashboard 定稿查看页审；有的选项 / 支线还没有已批的事件级 ink 时是裁剪预览，节上记 branch_pruned，不能正式发布）。
-  通常由 Harness 推进器派发或 dashboard 事件页「洗 ink」/ 看板「拼节」按钮直触；本 skill 供 plot-design 在用户直呼推进时兜底调用。
+  通常由 Harness 推进器派发或 dashboard 事件页「洗 ink」/ 看板「拼节」按钮直触。
   **agent 只拉起命令并转述 JSON，不自己写 ink**。在需要把某个事件洗成 ink、把某一节拼成台词、看哪些节能拼、或洗稿器报错时使用。
 argument-hint: <event_id | section_id>
 arguments:
@@ -65,4 +65,4 @@ python $R relay --event <event_id> [--dry-run]   # 转写待审的事件级 ink�
 - **不手写、不手改 ink 来过门禁**：硬门禁拦下的是结构问题，要么让洗稿器再洗一遍，要么是骨架 / 轻小说的问题（报给用户）。
 - **不改图**：事件 / 节的状态、script_path、branch_pruned 只由洗稿器写。批准、驳回在 dashboard。
 - **重做的前提**：事件在 `10` / `11` 时 `wash --event` 拒绝、节在 `10` / `11` 时 `assemble` 拒绝——要重做先由人在 dashboard 驳回 / 撤回。
-- **通常不用本 skill**：轻小说已交、修订稿待重洗的事件与就绪的节都由 Harness 推进器派发（或 dashboard 事件页「洗 ink」/ 看板「拼节」按钮）。plot-design 只在用户直呼推进一个就绪的节时，调它兜底拼节。
+- **通常不用本 skill**：轻小说已交、修订稿待重洗的事件与就绪的节都由 Harness 推进器派发（或 dashboard 事件页「洗 ink」/ 看板「拼节」按钮）。

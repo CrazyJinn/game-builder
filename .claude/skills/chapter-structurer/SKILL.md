@@ -40,7 +40,7 @@ LIMIT 1
 ```
 
 - **已存在**：用其 `id`；本章叙事范围（时间窗/事件范围）由本次调用的入参给定。用户明示重做时进入重做流程（段 3 先清旧 has_section 边 + 删旧 Section 及其下游产物链）。
-- **不存在**（首次创建）：需从调用方（用户直触本 skill；plot-design 不再编排本 skill）获取 `title`/`chapter_no` 与本章叙事范围（时间窗 `yyyy-MM-dd~yyyy-MM-dd` 或事件清单，用于定位候选 Scene）；缺失则停止并提示。生成新 id：
+- **不存在**（首次创建）：需从调用方获取 `title`/`chapter_no` 与本章叙事范围（时间窗 `yyyy-MM-dd~yyyy-MM-dd` 或事件清单，用于定位候选 Scene）；缺失则停止并提示。生成新 id：
   ```bash
   python "${CLAUDE_SKILL_DIR}/../../scripts/snowflake_base62.py" -n 1 -q
   ```
@@ -63,7 +63,7 @@ ORDER BY first_evt LIMIT 50
 
 #### 2a. 选 Scene + 排序 + 分节规划
 
-据调用方给定的叙事范围，圈定本章事件清单（按 Event.start_time 时间序），**按叙事段落感把有序事件列表切成 K 个连续段，每段一节**——节 = 事件的有序组合。节的 Scene 序由节内事件的 `refines→SubEvent→anchored_at→Scene` 首现序推导（未细化事件提示先跑 `event-stager`；未场景化事件报缺口、提示 scene-design 消化 Scene 占位或先跑 `event-stager` 建占位）。
+据调用方给定的叙事范围，圈定本章事件清单（按 Event.start_time 时间序），**按叙事段落感把有序事件列表切成 K 个连续段，每段一节**——节 = 事件的有序组合。节的 Scene 序由节内事件的 `refines→SubEvent→anchored_at→Scene` 首现序推导（未细化事件提示先跑 `event-stager`；未场景化事件报缺口、提示先跑 `event-stager` 建占位）。
 - 每节各字段按 [Section.md](../../../00_init/Schema/剧情/Section.md) 字段表定（含章内序号从 0 起——职责分工与撰写纪律见 [Schema总览.md](../../../00_init/Schema总览.md) 属性撰写总则）；节的时间坐标由成员事件时间承载，不另设时间字段。
 - 分节依据是叙事段落感（一个情绪单元 / 一个叙事小目标），不是机械等分。**线性章节可只分 1 节**（K=1 合法）。
 - 节是事件时间序的**连续切片**，不交错（节 A 含事件 t0–t5，节 B 含 t6–t10）。

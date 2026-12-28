@@ -67,7 +67,7 @@ D:/python/python.exe ${CLAUDE_SKILL_DIR}/../../scripts/blend_run.py status --loc
 
 | 字段 | 取值 | 怎么办 |
 |---|---|---|
-| `empty` | `1` | 房间太空：20 m² 以上的室内，参考图里家具占画幅不到 22%，出图也填不满。**停下，返回 `ENRICH_NEEDED <sp.id>`**——由 scene-design agent 先派 scene-designer 补常规家具，再回来出图。不改脚本、不出图、不写图 |
+| `empty` | `1` | 房间太空：20 m² 以上的室内，参考图里家具占画幅不到 22%，出图也填不满。**停下，返回 `ENRICH_NEEDED <sp.id>`**。不改脚本、不出图、不写图 |
 | `gate` | `FAIL` | 执行类的错挡住这个机位（相机跑不出来、脚本里没相机、渲染尺寸不对）。停下，把它的 `CHECK_ FAIL` 行原样写进汇报，回去找 scene-designer 修脚本。WARN 不挡出图，由 scene-designer 看图裁 |
 | `gate` | `NOCHECK` | 还没跑过门禁，或 `render` 是 `missing` / `stale`：先跑 2.1 的 `all` |
 | `layer` | `10` / `11` | 待审或已批。这个机位不该被派到，驱动也不让重出（见 2.3）。图批没批只看这个 status |

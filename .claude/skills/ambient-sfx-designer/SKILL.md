@@ -2,7 +2,7 @@
 name: ambient-sfx-designer
 description: |
   推进单节音频环境行（LineAudio sfx 点状 / bed 音床，status=0/-1）的音频产出，双通道：sfx 短事件走 Freesound CC0 实录检索，bed 声景走 AudioFly 生成（env/.venv-audiofly）；均单候选制、候选直接 finalize 落母带（试听挪到逐句审，2026-12-06 起），先产物后写图（status=10 待审，bed 行持久化 prompt 供复用）。
-  不拷运行时副本（发布归 chapter-publisher）。在单节定稿已拆分、需要产出/重做环境音时使用（由 plot-design 单节聚焦在配音步之后编排）。
+  不拷运行时副本（发布归 chapter-publisher）。在单节定稿已拆分、需要产出/重做环境音时使用（配音步之后）。
 argument-hint: <section_id>
 arguments:
   - section_id

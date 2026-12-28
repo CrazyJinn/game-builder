@@ -2,7 +2,7 @@
 name: bgm-designer
 description: |
   推进 BgmTrack 图节点的描述段（人工生成链的 skill 侧半程）：依 Scene 氛围产音乐描述文字 prompt（供 Suno 类外部工具）→ 写图 vibe/prompt + status=1 并落盘同名文档 → 把文字产出与归档路径交给用户；Scene 无关联 BgmTrack 时兜底建节点。
-  音频由用户手动生成放入预制路径（放入即合格，无审批）；再次触发检测文件存在置 status=2。由 scene-design agent 编排触发，也可用户直触。
+  音频由用户手动生成放入预制路径（放入即合格，无审批）；再次触发检测文件存在置 status=2。
 argument-hint: <scene_name_or_bgm_id>
 arguments:
   - scene_name_or_bgm_id
@@ -13,7 +13,7 @@ allowed-tools: Read, Bash, Write
 
 BGM 资产链的 skill 侧半程：**生成一段音乐描述文字**给用户 → 用户在外部工具（Suno 类）手动生成 .wav → 归档到预制路径 `13_BGM/<bgm_id>/<bgm_id>.wav`（hexid 目录——name 是显示名可随意改，路径零漂移）→ 检测文件存在置 `status=2`。**本 skill 不生成音频**——生成与归档是用户的手工环节（手工放入即合格，无 dashboard 审批）。每轨一目录：`<bgm_id>/<bgm_id>.md`（文档）+ `<bgm_id>/<bgm_id>.wav`（音频）配对，md 由本 skill 写图时同步落盘。
 
-> 关联：`Scene -[:has_bgm]-> BgmTrack` 1:1（sync=false，BGM 独立资产）。**缺口节点（Scene 无关联 BgmTrack）由本 skill 自行兜底建**（BGM 是场景资产，需求源于 Scene 本身）；本 skill 由 **scene-design agent 编排**（plot-design 不查不调 BgmTrack）。发布时 `chapter-publisher` 把 status=2 的 track 拷 `99_game/assets/bgm/` + manifest.bgm 图驱动更新 + 注入章 JSON scene-block.bgm。
+> 关联：`Scene -[:has_bgm]-> BgmTrack` 1:1（sync=false，BGM 独立资产）。**缺口节点（Scene 无关联 BgmTrack）由本 skill 自行兜底建**（BGM 是场景资产，需求源于 Scene 本身）。发布时 `chapter-publisher` 把 status=2 的 track 拷 `99_game/assets/bgm/` + manifest.bgm 图驱动更新 + 注入章 JSON scene-block.bgm。
 
 ## 参数
 

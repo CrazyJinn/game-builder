@@ -33,7 +33,7 @@ OUTPUT_DIR="02_剧情数据"
 ## 职责边界
 
 - **创建域 = 演出域三类占位 + SubEvent**：SubEvent + refines 边；anchored_at 边（Scene 缺则建占位，挂 realizes 到既有 Spot，Spot 也缺则建 Spot 占位）；appears_as 边（着装优先继承父/兄弟 sub，套缺则建 CostumeStyle 占位、版本缺则建 IllusDesign 占位 + 它的锚点占位 StandingIllustration static=1）。
-- **事件归组（anchored_at）与 Spot 的创建只在本层，交互式与无人值守同**：用户说「把这几场归到某机位」「给这事件加个房间」= 拆拍 / 重拆 / 改挂，走图模式（`--ids` / `--titles`）；scene-design 侧不归组、不建 Spot，只消化这里建好的 Spot / Scene 占位——平面图上「有事件、没 Spot」的房间由 scene-designer 画成占位房间，等本层建 Spot。
+- **事件归组（anchored_at）与 Spot 的创建只在本层，交互式与无人值守同**：用户说「把这几场归到某机位」「给这事件加个房间」= 拆拍 / 重拆 / 改挂，走图模式（`--ids` / `--titles`）。平面图上「有事件、没 Spot」的房间由 scene-designer 画成占位房间，等本层建 Spot。
 - **着装占位必须同时挂 `Character→has_costume` 归属边**——归属角色 = 该着装缺口所属的 involved 角色（拍板上下文恒明确）；孤儿占位在 dashboard 全链路不可见、体检 E1 误报。
 - **禁建**：Event/Info/Choice/Location/Character（缺叙事基础实体一律报错回 event-ideator 层）；Event 直挂 anchored_at/appears_as（EA5 体检兜查）；改既有节点属性。
 - **sub 与 Scene 的边界**：sub 描述剧情动作（谁做了什么、什么变化），Scene 只管机位/背景画面——人物姿势、表情、位置属立绘与演出指令层；镜头设计（近景/特写切换）是剧本分镜层的事，sub 只到「机位级演出段」粒度。

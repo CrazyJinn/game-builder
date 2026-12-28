@@ -2,7 +2,7 @@
 name: char-stand-designer
 description: |
   推进 StandingIllustration 图节点（立绘变体 + 锚点立绘 static=1：提示词组装 + 透明 PNG 图生图 + 校验 + 产物写入）。
-  入参 stand_id 单个或逗号分隔列表（批量=同批缺口出图并发）。表情变体的需求占位由 section-voice-publisher 选绘兜底建（选绘只提需求），与锚点占位（每套着装一张平静站姿、立绘视频首帧，由 char-illus-designer / event-stager 建）一起，由 char-design 按角色调度本 skill 出图（2026-12-03 起；此前由 plot-design 按 uses 引用触发）、dashboard 批准。本 skill 逐个交付生成，不做角色级批量备货、不按数量补全。
+  入参 stand_id 单个或逗号分隔列表（批量=同批缺口出图并发）。表情变体的需求占位由 section-voice-publisher 选绘兜底建（选绘只提需求），与锚点占位（每套着装一张平静站姿、立绘视频首帧，由 char-illus-designer / event-stager 建）一起出图、dashboard 批准。本 skill 逐个交付生成，不做角色级批量备货、不按数量补全。
 argument-hint: <stand_id[,stand_id,...]>
 arguments:
   - stand_id: 单个或逗号分隔多个立绘变体 ID（含锚点立绘）；多个时走批量模式
@@ -15,7 +15,7 @@ allowed-tools: Read, Bash, Write, Edit
 
 从 IllusDesign 拓展出不同表情、动作的单张立绘，表情和动作参考 LanguageStyle 生成。
 
-**按需变体模式**（stand_id，单个或逗号分隔列表）：只推进指定的 StandingIllustration（通常由 `section-voice-publisher` 配音判断期选绘兜底建的 `status=0` 需求占位——选绘只提需求，经 `char-design` 按角色推进）。**变体需求来自剧本**——选绘 LLM 在配音判断期为 say 行按台词氛围选立绘，判定池中无贴切变体时兜底建缺口（节点带 `vibe` 变体调性）；本 skill 逐个交付生成，**不做角色级批量备货、不按角色优先级（P0/P1/P2）补全数量**，避免为未被剧情引用的变体浪费出图 API。角色 priority 的变体额度（表见 [Character.md](../../../00_init/Schema/角色美术/Character.md)）是上限、不是要补到的数量。
+**按需变体模式**（stand_id，单个或逗号分隔列表）：只推进指定的 StandingIllustration（通常由 `section-voice-publisher` 配音判断期选绘兜底建的 `status=0` 需求占位——选绘只提需求）。**变体需求来自剧本**——选绘 LLM 在配音判断期为 say 行按台词氛围选立绘，判定池中无贴切变体时兜底建缺口（节点带 `vibe` 变体调性）；本 skill 逐个交付生成，**不做角色级批量备货、不按角色优先级（P0/P1/P2）补全数量**，避免为未被剧情引用的变体浪费出图 API。角色 priority 的变体额度（表见 [Character.md](../../../00_init/Schema/角色美术/Character.md)）是上限、不是要补到的数量。
 
 - **单变体**（1 个 id）：走下方三段式（子 skill 链：char-prompt-assembler → infra-image-generator → 校验 → 写图）。
 - **批量模式**（≥2 个 id）：出图是 OfoxAI 纯 IO 等待（单张 30s~10min），串行会把整条编排链堵死——**prompt 组装仍由 LLM 逐个做（创作判断不可并发），出图/校验/写图交给 [scripts/stand_batch.py](scripts/stand_batch.py) 线程池并发**（默认 3 并发，单张超时 15min，透明不合格自动重试 2 次，先产物后写图铁律在每个 worker 内保持），见下方「批量模式流程」。
@@ -52,7 +52,7 @@ OPTIONAL MATCH (illus)<-[:outfit_for]-(cos:CostumeStyle)
 RETURN ch, illus, cos, stand
 ```
 
-- **前驱校验**：`illus.status = 11`（IllusDesign 已批准），否则停止并提示上游未就绪（IllusDesign 归 `char-design` 链：推进该角色的 char-design 会先出上游、再回到本 skill；用户直触本 skill 时，先跑 char-design 把上游推到 11）。
+- **前驱校验**：`illus.status = 11`（IllusDesign 已批准），否则停止并提示上游未就绪。
 - **节点已存在**（由 `section-voice-publisher` 的选绘 apply 或 A′-6 重建建为 `status=0`，`vibe` 已含变体调性）：直接按 status 决定推进起点。`variant_label` 已在节点上；`ch.gender` 缺失（非 男/女）→ 停下报告（motion.md 英文代词没法定，先在 dashboard 补）。
 - 本 skill **只处理这一个 stand**，不枚举其他变体、不补全数量。
 
@@ -164,4 +164,3 @@ SET stand.prompt_path = '<PROMPT_PATH>',
 
 - 提示词组装：[char-prompt-assembler](../char-prompt-assembler/SKILL.md) 模式C（StandingIllustration）
 - 图片生成：[infra-image-generator](../infra-image-generator/SKILL.md)
-- 触发方：[char-design](../../agents/char-design.md) agent（按角色推进：入口查询圈到 `status∈{-1,0}` 的锚点与表情变体，传 stand_id 列表；2026-12-03 起归它，此前是 plot-design 按 uses 边引用触发）。用户也可直触（dashboard 立绘节点的「🚀 生产」直调本 skill）

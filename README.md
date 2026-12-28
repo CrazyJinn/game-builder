@@ -16,7 +16,7 @@
 ```
 game-builder/
 ├── .claude/
-│   ├── agents/        # char-design / scene-design / plot-design / event-design（纯分发层）
+│   ├── agents/        # event-design（事件链与意图式追加的编排层）；角色 / 场景 / 节的推进归 Harness 推进器（pipeline-driver）
 │   ├── scripts/       # cypher_exec.py · snowflake_base62.py · Blender 场景背景链 · suggest_lint.py · standing_anchor.py …
 │   └── skills/        # 全部生产 skill（三段式：查状态 → 完成任务 → 保存结果），入口与流程见各 SKILL.md
 ├── gamebuilder/       # 共享库：纯函数、零业务、不写图（下表）

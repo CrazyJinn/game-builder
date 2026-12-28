@@ -3,7 +3,7 @@ name: chapter-publisher
 description: |
   把全章各节产物就绪（各节 Section.status=11 ∧ 该节全部台词行 LineAudio=11）的章节从图发布到运行时 99_game/：全章图行投影合并为单一章 JSON（say.portrait 沿 uses 边、BGM 沿 has_bgm 注入）+ 拷已批资源（立绘/背景/BGM 音频）+ manifest --rebuild + 章资源清单 chapter_packs.json（Web 分包依据）。
   章 stem 与全部运行时键 = hexid(节点 id)，name/title 改名零漂移。
-  在全章就绪、需发布到 Godot 运行时时使用；由用户直接触发（不在 plot-design 职责内，plot-design 单节推进到该节就绪即止）。
+  在全章就绪、需发布到 Godot 运行时时使用；由用户直接触发。
 argument-hint: <chapter_id>
 arguments:
   - chapter_id

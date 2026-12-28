@@ -7,7 +7,7 @@
 
 ## 变体集合来源
 
-**变体集合由调用方决定**：剧情所需变体由 `section-voice-publisher` 选绘提出（池中无贴切又不违规的变体时兜底建 `status=0` 占位节点并写 `vibe`——选绘只提需求）；`char-design` 按角色调度 `char-stand-designer` 出图（2026-12-03 起，此前由 plot-design 按 uses 引用触发）。本模板只规定单个变体的写法，不规定数量。
+**变体集合由调用方决定**：剧情所需变体由 `section-voice-publisher` 选绘提出（池中无贴切又不违规的变体时兜底建 `status=0` 占位节点并写 `vibe`——选绘只提需求）；出图归 `char-stand-designer`。本模板只规定单个变体的写法，不规定数量。
 
 ---
 
