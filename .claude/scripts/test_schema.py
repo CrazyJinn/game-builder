@@ -63,7 +63,7 @@ def test_node_status_matches_character_summary_table():
     assert ns["BgmTrack"] == {"values": [0, 1, 11], "approval": False, "done": 11, "texts": {1: "提示词完成（wav 待外部生成）", 11: "音频已归档"}, "zh": "流程状态"}
     assert ns["Event"]["values"] == [-1, 0, 1, 2, 10, 11] and ns["Event"]["approval"]
     assert "Character" not in ns and "Location" not in ns
-    # 甲口径：无审批的数据节点建档即到位 11（用户裁定 2026-12-29）
+    # 甲口径：无审批的数据节点建档即到位 11
     assert ns["AppearanceStyle"] == {"values": [-1, 0, 11], "approval": False, "done": 11, "texts": {11: "建档完成"}, "zh": "流程状态"}
     assert ns["Scene"]["done"] == 11 and ns["Spot"] == {"values": [0, 11], "approval": False, "done": 11, "texts": {11: "已建模（dsl_path 已写）"}, "zh": "流程状态"}
     assert sc.status_whitelist() == (-1, 0, 1, 2, 10, 11)

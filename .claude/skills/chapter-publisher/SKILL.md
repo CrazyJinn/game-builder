@@ -50,7 +50,7 @@ MATCH (s:Scene)
 WHERE s.id IN ['<各行 scene_block_id 去重集合（即 scene_id）>']
 OPTIONAL MATCH (s)-[:has_layer]->(sl:SceneLayer {layer_type:'background'})
 RETURN DISTINCT s, sl;
-// (3b) 全章 BGM（同上场景集 JOIN has_bgm；status=2 才拷贝/注入，<2 警告跳过；generate_bgm 已内置此逻辑）
+// (3b) 全章 BGM（同上场景集 JOIN has_bgm；status=11 才拷贝/注入，≠11 警告跳过；generate_bgm 已内置此逻辑）
 MATCH (s:Scene)-[:has_bgm]->(b:BgmTrack)
 WHERE s.id IN ['<同上场景 id 集>']
 RETURN DISTINCT s, b;
@@ -70,7 +70,7 @@ RETURN count(l) AS say_no_stand;
 - **每节必须就绪：`sc_status=11` ∧ `line_count>0 ∧ line_done=line_count`**（定稿已批 + 该节全部台词行声音已批）——章真正可发布 = 全部节产物就绪（章无 status）。任一不满足则停止并提示先在 dashboard 推进对应节（含拆分配音、逐句音频审）。
 - 被引用立绘（uses 边目标）：`stand.status=11` 且 `stand.image_path` 非空的才拷贝；`stand.status≠11` 的逐个**警告**（运行时该变体走占位图），不阻断发布（让已就绪资源先上线）。`say_no_stand>0` 时**警告** N 句缺选绘（该批句运行时保持上一张/占位图）。
 - background SceneLayer：同理，`status=11` 且 `image_path` 非空才拷贝。
-- BgmTrack：`status=2` 且 `audio_path` 文件存在的才拷贝/注入；`<2` 或文件缺失逐个**警告**（该场景运行时无 BGM，静默），不阻断发布。
+- BgmTrack：`status=11` 且 `audio_path` 文件存在的才拷贝/注入；`≠11` 或文件缺失逐个**警告**（该场景运行时无 BGM，静默），不阻断发布。
 - 环境音行（可选附加查询）：`MATCH (ch:Chapter {id:'<chapter_id>'})-[:has_section]->(:Section)-[:produces]->(l:LineAudio) WHERE l.status=11 AND l.ambient_track IS NOT NULL RETURN DISTINCT l`——本章已批环境音的行清单（track 读 `l.ambient_track`；chapter_packs 用；拷贝由下步 (e) publish 统一做）。以 ambient_track 字段存在为准、不看 op（转场音效 op=transition 与 narrate 内嵌声景 ambience 都算）。注意环境音行未全批会卡各节产物链就绪判定（行 gate），与 say 同规。
 
 ### 2. 合并拍平 + 拷贝资源到 99_game/
@@ -81,7 +81,7 @@ RETURN count(l) AS say_no_stand;
 # 确保目标目录存在
 mkdir -p 99_game/data/chapters 99_game/assets/portraits 99_game/assets/scenes 99_game/assets/bgm
 
-# (a.0) 章映射 chapter-map：bgm 段（Scene-has_bgm->BgmTrack，仅 status=2 进 map；
+# (a.0) 章映射 chapter-map：bgm 段（Scene-has_bgm->BgmTrack，仅 status=11 进 map；
 #       键=hexid(scene.id)、track=hexid(bgm.id)，与章 JSON scenes[].scene 同源 join）。
 #       立绘键由 merge 沿 LineAudio-[:uses]->stand 边在投影期直接解析
 python 99_game/tools/generate_portrait_map.py '<chapter_id>' -o '99_game/data/.cache/chapter-map-<stem>.json'
@@ -115,7 +115,7 @@ python 99_game/tools/process_portrait.py '<image_path>' -o '99_game/assets/portr
 # (c) 背景：SceneLayer.image_path → 99_game/assets/scenes/<hexid(scene_id)>.png
 cp '<bg_image>' '99_game/assets/scenes/<hexid(scene_id)>.png'
 
-# (d) BGM：status=2 的 BgmTrack.audio_path → 99_game/assets/bgm/<hexid(bgm_id)>.wav
+# (d) BGM：status=11 的 BgmTrack.audio_path → 99_game/assets/bgm/<hexid(bgm_id)>.wav
 cp '13_BGM/<hexid(bgm_id)>/<hexid(bgm_id)>.wav' '99_game/assets/bgm/<hexid(bgm_id)>.wav'
 
 # (e) 音频（voices + sfx 一步）：按章查已批（status=11）音频行 → 母带拷运行时
@@ -132,7 +132,7 @@ uv run python .claude/skills/section-voice-publisher/scripts/voice_bundler.py pu
 
 ### 3. 重建 manifest（--rebuild 全量图驱动）
 
-manifest_builder 已五段全图驱动（portraits/portrait_scales/scenes/voices/sfx/bgm 均查图，键全 hexid；bgm 段收 status=2 的 BgmTrack——无需再手补；cg 仍手写保留）。id 锚定切换后**必须 `--rebuild`** 清除旧 name 键，防死键累积：
+manifest_builder 已五段全图驱动（portraits/portrait_scales/scenes/voices/sfx/bgm 均查图，键全 hexid；bgm 段收 status=11 的 BgmTrack——无需再手补；cg 仍手写保留）。id 锚定切换后**必须 `--rebuild`** 清除旧 name 键，防死键累积：
 
 ```bash
 python 99_game/tools/manifest_builder.py --rebuild

@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 这个仓库是什么
 
-「代恋」AI 游戏生产流水线的代码仓。Claude Code 的生产 skill、编排 agent 与脚本在 `.claude/` 下，`gamebuilder/` 是跨仓共享的纯函数库，`settings.json` 放凭证与各仓的位置。数据在同工作区的 Asset 仓，调度工具在 Harness 仓，人工治理后台在 Dashboard 仓。四仓怎么协作见上一级目录的 CLAUDE.md。
+「代恋」AI 游戏生产流水线的代码仓。Claude Code 的生产 skill、编排 agent 与脚本在 `.claude/` 下，`gamebuilder/` 是跨仓共享的纯函数库，`schema/` 是图数据库的 Schema，`settings.json` 放凭证与各仓的位置。数据在同工作区的 Asset 仓，调度工具在 Harness 仓，人工治理后台在 Dashboard 仓。四仓怎么协作见上一级目录的 CLAUDE.md。
 
 Claude Code 在本仓根下跑，skill 只从工作区根的 `.claude/` 加载。读 Schema、写产物一律经 `gamebuilder.paths.asset_root()` 找到 Asset 根，不靠脚本自己的文件位置，也不靠当前目录。
 
@@ -74,11 +74,11 @@ uv run --project ../Harness python ../Harness/pipeline-driver/scripts/pipeline_d
 
 ### 图是唯一事实来源
 
-所有对图的读写经 `.claude/scripts/cypher_exec.py`。节点与边的英文名、字段、方向、基数、sync 定义在 Asset 的 `00_init/Schema/`，分四个域目录，每个节点一份文件，每个域一份边的文件，另有 `Schema总览.md`。写 Cypher 前先读对应的 Schema；写自由文本属性时，写法纪律与正反例在对应字段表的说明列。
+所有对图的读写经 `.claude/scripts/cypher_exec.py`。节点与边的英文名、字段、方向、基数、sync 定义在本仓的 `schema/`，分四个域目录：角色域是数据字典与约定各一份，另三域每个节点一份文件、每个域一份边的文件，另有 `Schema总览.md`。写 Cypher 前先读对应的 Schema；写自由文本属性时，写法纪律与正反例在对应字段表的说明列。
 
 **Schema 变更须用户确认**。节点、边、字段的任何增删改都是设计决策，先单独列出变更项请用户裁定。
 
-status 白名单与各标签的到位态在 Dashboard 的 `app/services/status.py`，级联在它的 `app/services/cascade.py`。三仓的口径必须一致。
+status 白名单与各标签的到位态在 `schema/` 的 status 行，代码经 `gamebuilder/schema.py` 派生，Dashboard 与 Harness 都从它取。级联在 Dashboard 的 `app/services/cascade.py`。三仓的口径必须一致。
 
 ### 事件草稿有两条互斥的车道
 
@@ -113,18 +113,18 @@ status 白名单与各标签的到位态在 Dashboard 的 `app/services/status.p
 
 ## 图的拓扑铁律
 
-写边、建节点之前必读。字段级的契约在 Asset 的 `00_init/Schema/`，这里只列跨节点的结构约定。
+写边、建节点之前必读。字段级的契约在本仓的 `schema/`，这里只列跨节点的结构约定。
 
 - Event 的定位边是 `occurs_at → Location`，可以多挂。细化是 `Event ─refines→ SubEvent`，一对多。SubEvent 只挂 `anchored_at → Scene` 与 `appears_as → IllusDesign`，Event 直接挂这两条边是违规。删 Event 连带删它的 SubEvent。时间轴与分节的查询只碰 Event。
 - `SubEvent.type` 必填，取 normal、video、comic、narration 之一。非 normal 的拍是过场拍，不写进小说、不占机位，事件级 ink 里只留一行 `cutscene: <类型> // <拍 id>`。
-- 建拍的语句必须同时写 `Event.status` 与 `SubEvent.type`。事件一有 SubEvent 就是已细化，此刻起 `Event.status` 是 `0`。两条护栏是 `suggest_lint.py` 的 R7 与 R8，Dashboard 的 `cypher_lint.py` 有同规格的一份，改规则两侧同改。
+- 建拍的语句必须同时写 `Event.status` 与 `SubEvent.type`。事件一有 SubEvent 就是已细化，此刻起 `Event.status` 是 `0`。两条护栏是建议 Cypher 护栏的 R7 与 R8，规则实体在 `gamebuilder/lint.py`，`suggest_lint.py` 与 Dashboard 的 `cypher_lint.py` 都是壳。
 - 事件之间禁建 `evt_relation`，先后由 `Event.start_time` 承载。因果只用 `leads_to`。
 - Info 只有一个标签，没有出边，按挂靠边分两类且互斥。固有 Info 挂 `has_info`。事件 Info 挂 `establishes`；成立动作在戏外的改挂 `origin_of`。
 - 认知走 `has_cognition`、`about`、`forms`、`source_of` 四条边。来路是 `TOLD` 时必带 `source_of`。`forms` 的锚不得早于事实的成立时刻。参与事件不推导知情。
 - 分支事件照常建 Info 与认知。图与周目无关。
 - `at` 与 `relation` 的起止时间必填。久远的写哨兵 `开篇前`，持续的写 `至今`；哨兵不参与字符串序的比较，区间查询要特判。
 - `Event.condition` 用 `choice:<id>[<n>]` 表达，`|` 表示或。
-- 占位节点由 `event-ideator` 与 `event-stager` 建。Character、Location、Spot 是裸节点，没有 status；其余占位以 status 0 起步。占位人物的细化归 `entity-refiner`。
+- 占位节点由 `event-ideator` 与 `event-stager` 建。Character、Location 是裸节点，没有 status；Spot 的 status 只有占位 `0` 与已建模 `11`；其余占位以 status 0 起步。占位人物的细化归 `entity-refiner`。
 - priority 决定进不进生产链。Character 取 P0 到 P5，P5 不进。Location 取 P0 到 P3，占位恒为 P3。P5 角色的台词写成代述行。
 
 ## 容易踩的坑
@@ -135,7 +135,7 @@ status 白名单与各标签的到位态在 Dashboard 的 `app/services/status.p
 - 边的方向按 Schema，上游指向下游。写反了 MATCH 静默返回空，看起来像节点没建。
 - 级联把下游置为 -1，不是 0。
 - 进文件名、目录名、运行时键的 id 一律用 hexid。
-- `gamebuilder/` 只放纯函数。读 Schema 或图的逻辑、业务逻辑、prompt 都不进它。
+- `gamebuilder/` 只放给文本、出结构的纯函数，lint 规则、ink 对齐、Schema 表解析都在里面。连图、写文件、业务流程、建议文案与 prompt 都不进它。
 
 ## 临时文件
 

@@ -94,7 +94,7 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-# ---------------------------------------------------------------- 图访问（与 migrate_id_anchoring.py 同一套纪律）
+# ---------------------------------------------------------------- 图访问
 
 def run_cypher(cypher: str) -> list:
     proc = subprocess.run([sys.executable, str(CYPHER_EXEC), "-c", cypher, "--json"],

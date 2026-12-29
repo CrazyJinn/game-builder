@@ -46,7 +46,7 @@ WITH l, sp, s, collect(sl) AS layers
 RETURN l, sp, s, layers;
 ```
 
-- **前驱校验**：`s.status >= 1`，Scene 已由 scene-designer 设计；否则停下，提示先推进场景设计。
+- **前驱校验**：`s.status = 11`，Scene 已由 scene-designer 设计；否则停下，提示先推进场景设计。
 - **所需图层**：按 scene_type 查映射表，以 [场景美术/边.md](../../../schema/场景美术/边.md)「scene_type 与所需图层」为准。当前只实现 `background`：命中 floor / decor / mask 时在汇报里说明并跳过，不生成产物、不建节点。
 - **目标图层**：对比所需图层与已有图层，按上面的状态表定起点；缺的 layer_type 生成新 snowflake id：
   ```bash

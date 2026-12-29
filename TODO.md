@@ -6,11 +6,6 @@
 
 - [ ] **Asset `CLAUDE.md`**：整篇以 `.claude/` 在本仓、`settings.json` 在仓根为前提——要改成「skill / agent / 脚本在 game-builder，Claude Code 在那边跑；本仓是数据仓，`asset_root` 指回来」。具体：开头的项目定义与「三大子系统」表、§1 的 `cypher_exec` 路径与 Blender 命令、§5/§6 的 skill 路径、凭证一节（`settings.json` 在 game-builder 根；Neo4j 改密只改那一处）、临时文件一节（`.tmp/` 仍在 Asset 根，由 `asset_root()` 解析）、ID 约定里的 `snowflake_base62.py` 路径、「何时用 skill / agent」各条的 `${CLAUDE_SKILL_DIR}` 说明不变。
 - [ ] **Dashboard `CLAUDE.md`**：`cli_cwd` 回退改为 `core_root`；settings 一节补 `inherit` / `core_root` / `harness_root`；「与 ProxyLove 主线的关系」段（`55_dashboard` 分叉副本）已过时；本地路径 `D:\project\ProxyLove\Dashboard\`。
-- [ ] **game-builder `CLAUDE.md`**：`:14` 仓库定义补 `schema/`；`:77`「定义在 Asset 的 `00_init/Schema/`」与 `:116`「字段级的契约在 Asset 的 `00_init/Schema/`」改为本仓 `schema/`（Asset 没有它了）。
-- [ ] **Asset `CLAUDE.md`**：`:16`「在本仓能改的是数据与 Schema」、`:25` 表 `00_init/` 行、`:36-41`「Schema」整节——Schema 已迁到 game-builder 的 `schema/`，本仓 `00_init/` 只剩创作输入；「Schema 变更须用户确认」与「字段中文名要同步 dashboard `node_fields.py`」两条纪律不变。
-- [ ] **Dashboard `CLAUDE.md`**：`:82`「Asset 的 Schema 改了…」→「game-builder 的 `schema/` 改了…」。
-- [ ] **game-builder `CLAUDE.md` `:138`**「只放纯函数。读 Schema 或图的逻辑、业务逻辑、prompt 都不进它」——按 README 新口径改：「给文本、出结构」的纯函数（lint 规则、ink 对齐、Schema 表解析）进 `gamebuilder`；连图 / 写文件 / 业务流程 / 建议文案与 prompt 不进。
-- [ ] **Dashboard `CLAUDE.md` `:16`**「这里不生产，只治理」补一句例外：定稿编辑器的保存是人审动作（写 `台词.ink` + 对齐 LineAudio + 置 11），对齐规则来自 `gamebuilder.ink_script`。
 - [ ] **Schema 另三域**（剧情 / 场景美术 / 声音）按角色域的样子拆成「数据字典.md + 约定.md」，角色域是模板。
 - [ ] **各仓 `CLAUDE.md` 与工作区根那份的命令口径**：写死的 `D:/python/python.exe`、「这条链的命令用 D:/python/python.exe」「Harness 用 D:/python/python.exe」「uv 优先，pip/venv 兜底」「uv run pytest」都改成所在仓根下的 `uv run python …`；`harness_python` 指 `Harness/.venv`。
 - [ ] game-builder 的 skill / agent md 里「项目根 settings.json」「Asset 仓库根 settings.json」的措辞 → 「game-builder 根 settings.json」（41 份 md 自引用 `.claude/` 路径的不用动，相对关系没变）。
