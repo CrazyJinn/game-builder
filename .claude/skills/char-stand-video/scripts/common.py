@@ -36,6 +36,10 @@ WORK_ROOT_NAME = ".cache"
 # 也在那里（出锚点图的 char-stand-designer 与本 skill 共用）。这里按原名字再导出，下游脚本不用改。
 sys.path.insert(0, os.path.normpath(os.path.join(SKILL_DIR, "..", "..", "scripts")))
 from standing_anchor import PERSON_H, bbox_alpha, detect_eyes, imread_rgba  # noqa: E402,F401
+try:
+    import cypher_exec  # noqa: E402
+except ImportError:      # 当前解释器缺 neo4j 包：查图回退到子进程，由 cypher_exec.py 换带包的解释器跑
+    cypher_exec = None
 
 # 本机环境的默认值；都能用命令行参数覆盖（见各脚本的 --help）
 DEFAULTS = {
@@ -173,7 +177,14 @@ def q(v):
 
 
 def cypher(stmt, root):
-    """单条查询，返回 JSON 行列表（cypher_exec 自己找 game-builder 根的 settings.json，cwd 无关）。"""
+    """单条只读查询，返回 JSON 行列表：进程内复用连接（cypher_exec.run_rows）；当前解释器缺 neo4j 包时回退到子进程
+    （cypher_exec 自己找 game-builder 根的 settings.json，cwd 无关）。"""
+    if cypher_exec is None:
+        return cypher_subprocess(stmt, root)
+    return cypher_exec.run_rows(stmt)
+
+
+def cypher_subprocess(stmt, root):
     proc = subprocess.run([sys.executable, os.path.join(CORE_ROOT, ".claude", "scripts", "cypher_exec.py"),
                            "-c", stmt, "--json"], cwd=root, capture_output=True, text=True, encoding="utf-8",
                           stdin=subprocess.DEVNULL)

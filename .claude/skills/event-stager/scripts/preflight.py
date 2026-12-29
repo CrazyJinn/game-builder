@@ -47,10 +47,23 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parents[1]          # .../skills/event-stager
 ROOT = SKILL_DIR.parents[2]                               # 项目根（skills/<name> 上跳 3 级）
 CYPHER_EXEC = ROOT / ".claude" / "scripts" / "cypher_exec.py"
+sys.path.insert(0, str(CYPHER_EXEC.parent))
+try:
+    import cypher_exec  # noqa: E402
+except ImportError:      # 当前解释器缺 neo4j 包：查图回退到子进程，由 cypher_exec.py 换带包的解释器跑
+    cypher_exec = None
 BATCH_LIMIT = 3
 
 
 def run_cypher(cypher: str) -> list:
+    """一条只读查询，返回 JSON 行列表：进程内复用连接（cypher_exec.run_rows）；当前解释器缺 neo4j 包时
+    回退到子进程调 cypher_exec.py。"""
+    if cypher_exec is None:
+        return run_cypher_subprocess(cypher)
+    return cypher_exec.run_rows(cypher)
+
+
+def run_cypher_subprocess(cypher: str) -> list:
     proc = subprocess.run(
         [sys.executable, str(CYPHER_EXEC), "-c", cypher, "--json"],
         capture_output=True, text=True, encoding="utf-8",

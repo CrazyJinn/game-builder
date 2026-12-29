@@ -6,9 +6,10 @@ cypher_exec.py — Neo4j Cypher 执行脚本（统一图读写入口）
 **双后端（Neo4j/Memgraph）零分支**：Cypher 只用两后端共同支持的标准子集
 （见下方约束 11-13）；差异仅认证——密码为空时按免密后端（Memgraph）连接。
 
-密码来源：
-    --password  >  NEO4J_PASSWORD 环境变量  >  game-builder 根 settings.json: neo4j_password
-    （全空 → auth=None 免密连接，对齐 Dashboard graph_repo 约定）
+连接参数来源（地址、用户、密码三项同一顺序，从高到低）：
+    --uri / --user / --password  >  环境变量 NEO4J_URI / NEO4J_USER / NEO4J_PASSWORD
+    >  game-builder 根 settings.json 的 neo4j_uri / neo4j_user / neo4j_password
+    地址与用户另有默认值 bolt://localhost:7687 / neo4j；密码全空 → auth=None 免密连接（对齐 Dashboard graph_repo 约定）
 
 CLI 用法：
     # 单条查询，JSON 输出
@@ -29,6 +30,11 @@ CLI 用法：
         rows = client.run("MATCH (n) RETURN n LIMIT 5")
         stats = client.run_write("MERGE (n:Test {id:'x'})")  # 返回 nodes_created 等
         results = client.run_in_transaction(["MATCH (a) RETURN a", "MATCH (b) RETURN b"])
+
+    skill 脚本里的逐条只读查询走 run_rows：连接在整个进程里复用，返回与 CLI --json 同形的行列表。
+    不要为每条查询起一个 cypher_exec.py 子进程——启动、导入驱动、建连每条都要重付一遍：
+        import cypher_exec
+        rows = cypher_exec.run_rows("MATCH (n:Character) RETURN n.name AS name LIMIT 10")
 
 支持 -c/-f/--stdin/--multi/--json/--raw。--multi 按 ; 分割多语句在单事务顺序执行，
 正确处理字符串字面量内的 ; 与行注释 //。
@@ -69,6 +75,7 @@ import os
 import sys
 import json
 import argparse
+import atexit
 from pathlib import Path
 from urllib.parse import urlparse, unquote
 
@@ -139,44 +146,46 @@ except ImportError:
 
 # ─── 连接配置 ────────────────────────────────────────────────
 
-def find_settings() -> dict:
-    """game-builder 根的 settings.json（含 inherit；见 gamebuilder/paths.py）。"""
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from gamebuilder import paths as _gb
-    return _gb.load_settings()
+def resolve_connection(uri=None, user=None, password=None) -> tuple[str, str, str | None]:
+    """(uri, user, password)。显式参数 > 环境变量 NEO4J_URI / NEO4J_USER / NEO4J_PASSWORD > game-builder 根
+    settings.json 的 neo4j_uri / neo4j_user / neo4j_password > 默认 bolt://localhost:7687 / neo4j；密码没有默认，None = 免密。
+    后三级与 Harness、Dashboard 走同一份规则（gamebuilder/graph.py 的 resolve_auth）。"""
+    root = str(Path(__file__).resolve().parents[2])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from gamebuilder import graph as _gb_graph, paths as _gb_paths
+    cfg_uri, cfg_user, cfg_password = _gb_graph.resolve_auth(str(_gb_paths.SETTINGS_FILE))
+    return uri or cfg_uri, user or cfg_user, password or cfg_password
 
 
 class Neo4jClient:
     """Neo4j 连接客户端，使用 bolt:// 协议。"""
 
-    def __init__(self, uri=None, user=None, password=None):
-        self.uri = uri or os.environ.get("NEO4J_URI", "bolt://localhost:7687")
-        self.user = user or os.environ.get("NEO4J_USER", "neo4j")
-        # 密码优先级：显式参数 > 环境变量 > settings.json（无硬编码默认）
-        self.password = (
-            password
-            or os.environ.get("NEO4J_PASSWORD")
-            or find_settings().get("neo4j_password")
-        )
+    def __init__(self, uri=None, user=None, password=None, quiet=False):
+        self.quiet = quiet      # 进程内复用的连接不往 stderr 打连接提示
+        self.uri, self.user, self.password = resolve_connection(uri, user, password)
         self.driver = None
 
     def connect(self):
         """建立连接。空密码 → auth=None（免密后端，Memgraph；对齐 Dashboard 约定）。"""
         if not self.password:
-            print("提示：密码为空，按免密后端（Memgraph）连接。", file=sys.stderr)
+            if not self.quiet:
+                print("提示：密码为空，按免密后端（Memgraph）连接。", file=sys.stderr)
             auth = None
         else:
             auth = (self.user, self.password)
         self.driver = GraphDatabase.driver(self.uri, auth=auth)
         self.driver.verify_connectivity()
-        print(f"已连接: {self.uri}", file=sys.stderr)
+        if not self.quiet:
+            print(f"已连接: {self.uri}", file=sys.stderr)
         return self
 
     def close(self):
         """关闭连接。"""
         if self.driver:
             self.driver.close()
-            print("连接已关闭", file=sys.stderr)
+            if not self.quiet:
+                print("连接已关闭", file=sys.stderr)
 
     def __enter__(self):
         self.connect()
@@ -230,6 +239,39 @@ def create_client(uri=None, user=None, password=None):
     client = Neo4jClient(uri, user, password)
     client.connect()
     return client
+
+
+# ─── 进程内复用连接（skill 脚本的逐条只读查询）─────────────────
+
+_SHARED = None       # 本进程复用的那一个连接；None = 还没建
+
+
+def _close_quietly(client) -> None:
+    try:
+        client.close()
+    except Exception:
+        pass
+
+
+def _shared_client() -> Neo4jClient:
+    """第一次用时建连、登记到进程退出时关闭，之后同一个进程里都用它。"""
+    global _SHARED
+    if _SHARED is None:
+        client = Neo4jClient(quiet=True)
+        client.connect()
+        atexit.register(_close_quietly, client)
+        _SHARED = client
+    return _SHARED
+
+
+def run_rows(cypher: str) -> list:
+    """一条查询，返回与 CLI --json 输出同形的行列表（值的类型经 JSON 往返归一）；查询出错抛 RuntimeError。
+    当前解释器得有 neo4j 包——缺包的脚本环境沿用子进程调本脚本的 CLI，由它换带包的解释器跑。"""
+    try:
+        rows = json.loads(json.dumps(_shared_client().run(cypher), ensure_ascii=False))
+    except Exception as exc:
+        raise RuntimeError(f"cypher_exec 查询失败：{exc}") from exc
+    return rows
 
 
 # ─── Cypher 文本处理 ──────────────────────────────────────────
@@ -389,9 +431,9 @@ def execute_raw_and_print(client, cypher):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="执行 Cypher 查询")
-    parser.add_argument("--uri", default=os.environ.get("NEO4J_URI", "bolt://localhost:7687"))
-    parser.add_argument("--user", default=os.environ.get("NEO4J_USER", "neo4j"))
-    parser.add_argument("--password", default=None, help="Neo4j 密码（默认读 NEO4J_PASSWORD 环境变量或 settings.json）")
+    parser.add_argument("--uri", default=None, help="图库地址（不给：环境变量 NEO4J_URI > game-builder 根 settings.json 的 neo4j_uri > 默认）")
+    parser.add_argument("--user", default=None, help="用户（不给：环境变量 NEO4J_USER > settings.json 的 neo4j_user > 默认 neo4j）")
+    parser.add_argument("--password", default=None, help="Neo4j 密码（不给：环境变量 NEO4J_PASSWORD > settings.json 的 neo4j_password）")
     parser.add_argument("-c", "--cypher", help="要执行的 Cypher 语句（注意：$param 会被 Shell 解析，推荐用 -f 或 --stdin）")
     parser.add_argument("-f", "--file", help="要执行的 .cypher 文件路径（支持 file:/// URI）")
     parser.add_argument("--stdin", action="store_true", help="从标准输入读取 Cypher")

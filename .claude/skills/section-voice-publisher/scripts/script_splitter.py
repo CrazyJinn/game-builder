@@ -69,6 +69,10 @@ ASSET = _gb.asset_root()                     # Asset 根：15_声音 / 99_game �
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # 同目录：voice_bundler
 from snowflake_base62 import SnowflakeGenerator, to_hexid  # noqa: E402
 from voice_bundler import voice_master_path  # noqa: E402
+try:
+    import cypher_exec  # noqa: E402
+except ImportError:      # 当前解释器缺 neo4j 包：查图回退到子进程，由 cypher_exec.py 换带包的解释器跑
+    cypher_exec = None
 # 解析与舞台校验的实现在同目录的 ink_parser.py（纯标准库、不认项目根——工作区 Harness 的洗稿器逐字节拷贝它做门禁）。
 # 这里 re-export：下游（portrait_binder / 章合并工具 / dashboard 定稿编辑器）照旧从 script_splitter 取这些名字
 from ink_parser import (  # noqa: E402,F401
@@ -94,7 +98,15 @@ from gamebuilder.ink_script import EXTERNAL_OPTIONS_CYPHER, external_options_cyp
 
 
 def _run_cypher(cypher: str) -> list:
-    """调 cypher_exec.py --json，提取返回的 JSON 数组（cypher_exec 输出含连接提示行）。"""
+    """一条只读查询，返回 JSON 行列表：进程内复用连接（cypher_exec.run_rows）；当前解释器缺 neo4j 包时
+    回退到子进程调 cypher_exec.py。"""
+    if cypher_exec is None:
+        return _run_cypher_subprocess(cypher)
+    return cypher_exec.run_rows(cypher)
+
+
+def _run_cypher_subprocess(cypher: str) -> list:
+    """子进程调 cypher_exec.py --json，提取返回的 JSON 数组（cypher_exec 输出含连接提示行）。"""
     proc = subprocess.run(
         [sys.executable, str(CYPHER_EXEC), "-c", cypher, "--json"],
         capture_output=True, text=True, encoding="utf-8",

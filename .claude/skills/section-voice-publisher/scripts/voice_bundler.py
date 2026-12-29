@@ -44,6 +44,10 @@ if str(_SCRIPTS_DIR) not in sys.path:
 CYPHER_EXEC = _SCRIPTS_DIR / "cypher_exec.py"
 
 from snowflake_base62 import to_hexid  # noqa: E402
+try:
+    import cypher_exec  # noqa: E402
+except ImportError:      # 当前解释器缺 neo4j 包（声音链的独立环境）：查图回退到子进程，由 cypher_exec.py 换带包的解释器跑
+    cypher_exec = None
 
 # 键进入 wav/ogg 文件名（assets/voices/<key>.wav），需清洗 Windows 非法字符
 _ILLEGAL = re.compile(r'[\\/:*?"<>|]')
@@ -69,7 +73,15 @@ def _q(v) -> str:
 
 
 def _run_cypher(cypher: str) -> list:
-    """调 cypher_exec.py --json，提取返回的 JSON 数组（cypher_exec 输出含连接提示行）。"""
+    """一条只读查询，返回 JSON 行列表：进程内复用连接（cypher_exec.run_rows）；当前解释器缺 neo4j 包时
+    回退到子进程调 cypher_exec.py。"""
+    if cypher_exec is None:
+        return _run_cypher_subprocess(cypher)
+    return cypher_exec.run_rows(cypher)
+
+
+def _run_cypher_subprocess(cypher: str) -> list:
+    """子进程调 cypher_exec.py --json，提取返回的 JSON 数组（cypher_exec 输出含连接提示行）。"""
     proc = subprocess.run(
         [sys.executable, str(CYPHER_EXEC), "-c", cypher, "--json"],
         capture_output=True, text=True, encoding="utf-8",

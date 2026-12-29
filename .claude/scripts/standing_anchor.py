@@ -55,6 +55,10 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)               # 隔离模式（-I）下脚本目录不在 sys.path 里：snowflake_base62 在这里
 from snowflake_base62 import to_hexid, SnowflakeGenerator  # noqa: E402
+try:
+    import cypher_exec  # noqa: E402
+except ImportError:      # 当前解释器缺 neo4j 包：查图回退到子进程，由 cypher_exec.py 换带包的解释器跑
+    cypher_exec = None
 
 _GEN = SnowflakeGenerator(machine_id=0)   # ensure 建占位用；线程内逐个取，同一毫秒序列号自动递增
 
@@ -151,7 +155,14 @@ def q(v):
 
 
 def cypher(stmt, root):
-    """单条只读查询，返回 JSON 行列表（cypher_exec 自己找 game-builder 根的 settings.json，cwd 无关）。"""
+    """单条只读查询，返回 JSON 行列表：进程内复用连接（cypher_exec.run_rows）；当前解释器缺 neo4j 包时回退到子进程
+    （cypher_exec 自己找 game-builder 根的 settings.json，cwd 无关）。"""
+    if cypher_exec is None:
+        return cypher_subprocess(stmt, root)
+    return cypher_exec.run_rows(stmt)
+
+
+def cypher_subprocess(stmt, root):
     proc = subprocess.run([sys.executable, os.path.join(HERE, "cypher_exec.py"), "-c", stmt, "--json"],
                           cwd=root, capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL)
     out = proc.stdout or ""
