@@ -12,7 +12,7 @@ allowed-tools: Read, Bash, Write, Edit, AskUserQuestion
 
 # 场景规划（Location 粒度入口 · 平面图真源）
 
-为一个 Location 维护布局真源 `<loc>.svg`，把 Scene 写到 status=1 这件事不在这里。
+为一个 Location 维护布局真源 `<loc>.svg`，把 Scene 写到 status=11 这件事不在这里。
 
 - **布局只有这一个真源**：楼层、房间、门窗、层高、场地与分区只在 svg 里写一次。墙、地板、天花、门扇、建筑外观件是它的派生物，`blend_build.py` 在 build 步自动生成，没人手写墙的 bpy。
 - **机位归 Spot，Scene 是机位的时段 / 版本变体（一组灯 + 视觉文字）**——两者都在 scene-setter 的 `<spot>.build.py` 里，本 skill 不碰 Scene、不写相机、不摆家具。
@@ -132,5 +132,5 @@ SET sp.description = '<一句话：这是什么区域、含哪些角落>';
 ## 参考
 
 - [references/plan.md](references/plan.md) — 平面图画法与报警、外壳怎么来、布局审查与改尺寸、命令、经验、用户已裁定、术语
-- [场景美术 Schema](../../../00_init/Schema/场景美术/) — Location / Spot 节点字段、part_of / realizes 边
-- [场景美术风格](../../../00_init/美术风格.md) — 只为对设计初衷时认调子，本 skill 不写视觉
+- [场景美术 Schema](../../../schema/场景美术/) — Location / Spot 节点字段、part_of / realizes 边
+- 场景美术风格（Asset 的 `00_init/美术风格.md`） — 只为对设计初衷时认调子，本 skill 不写视觉

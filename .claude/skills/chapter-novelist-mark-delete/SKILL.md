@@ -201,8 +201,8 @@ MATCH (sec:Section {id:'<sec_id>'})-[p:produces]->(l:LineAudio) WHERE l.status <
 
 - 方法论（节级裁剪）：[references/小说方法论精简版.md](references/小说方法论精简版.md)——五步展开、对账四分类
 - 去AI味工序（段 2b.5 执行）：[references/小说去AI味工序.md](references/小说去AI味工序.md)——叙述层四病灶、对白层八反模式、两遍回读
-- 指纹契约：[scripts/fingerprint.py](scripts/fingerprint.py) 顶部 docstring（归一化规则 / gen --ids / check）
-- 剧情 Schema：[00_init/Schema/剧情/](../../../00_init/Schema/剧情/) — Section 定稿态 / 创作流程注记「小说段」
+- 指纹契约：[fingerprint.py](../../scripts/fingerprint.py) 顶部 docstring（归一化规则 / gen --ids / check）
+- 剧情 Schema：[schema/剧情/](../../../schema/剧情/) — Section 定稿态 / 创作流程注记「小说段」
 - 上游：[chapter-structurer](../chapter-structurer/SKILL.md)（章级建结构，**用户直触**，不经 plot-design；dashboard 人工编排直写为并列通道）
 - 下游：[chapter-dialoguer](../chapter-dialoguer/SKILL.md)（读小说.md 提炼 台词.ink，场景段照 `###` 标题；入场 fingerprint check 自检，stale 回退本 skill）
 - 对账通道：草稿（段 4）→ [suggest-consumer](../suggest-consumer/SKILL.md)（严检/组装/lint 均在彼；用户确认后单事务执行写回——dashboard 弹窗仅为不确认时的人工备选）

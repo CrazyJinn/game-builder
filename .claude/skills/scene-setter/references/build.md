@@ -35,7 +35,7 @@
 | `.tmp/scene-bg/<loc>/check.json` | 读数：每机位标量、画内物件、全量物件出房 / 悬空 / 挡门 | 否 |
 | `.tmp/scene-bg/<loc>/preview.png` / `section_L*.png` / `plan_cams.png` | 总览（叠界面区）/ 剖面 / 平面叠机位 | 否 |
 
-- 图上：你写 `Scene` 的 vibe / deco / time_of_day 与 `status=1`、`Spot.dsl_path`、构图变了的 `SceneLayer.status=-1`。不建 Spot、不写 `anchored_at`（event-stager）、不画 svg（scene-planner）。
+- 图上：你写 `Scene` 的 vibe / deco / time_of_day 与 `status=11`、`Spot.dsl_path`、构图变了的 `SceneLayer.status=-1`。不建 Spot、不写 `anchored_at`（event-stager）、不画 svg（scene-planner）。
 - **修改只有一条路**：改脚本 → 从 ② 重跑。没有手改产物的路。
 
 ## 2. Spot 脚本：原生 bpy 加登记

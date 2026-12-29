@@ -1,7 +1,7 @@
 ---
 name: scene-designer
 description: |
-  维护一个地点的空间事实，把 Scene 写到 status=1：画 Location 的平面图（svg，布局真源），写 Spot 脚本（原生 bpy 经 scene_kit 登记——近场物件、灯、每个 Scene 一个相机），读数自检，房间太空就补常规家具，桌椅板凳的形制与材质跟场所的氛围走。出图归 scene-layer-designer，本 skill 不出图。
+  维护一个地点的空间事实，把 Scene 写到 status=11：画 Location 的平面图（svg，布局真源），写 Spot 脚本（原生 bpy 经 scene_kit 登记——近场物件、灯、每个 Scene 一个相机），读数自检，房间太空就补常规家具，桌椅板凳的形制与材质跟场所的氛围走。出图归 scene-layer-designer，本 skill 不出图。
   在需要给某地点画平面图或建模、给已有地点追加机位、消化 status 为 0 / -1 的 Scene 占位、房间太空要补家具（轻审驳回说「空」「东西少」，或读数把「家具占画幅」判空）、家具不合这个场所要换（轻审说「椅子不对」「不像酒吧」，或出图前被拦回）、按主审或驳回意见改机位与构图、平面图改过之后对齐脚本时使用。用户只说「这间屋太空」「机位不对」「酒吧里不该是木头椅子」「给某某画个平面图」也是它，不用非得提「场景设计」。事件归组（把事件归到机位、建 Spot）不归这里，归 event-stager。入参是 Location 或 Spot 的 id / 名，后面可以跟一句来意或驳回意见；scene-design agent 与 Harness 推进器按它派发。
 argument-hint: <location_id 或 Location 名（兼容 spot_id/spot 名），可跟一句来意或驳回意见>
 arguments:
@@ -11,7 +11,7 @@ allowed-tools: Read, Bash, Write, Edit, AskUserQuestion
 
 # 场景设计（Scene · Location 粒度入口）
 
-为一个 Location 维护空间事实，把 Scene 写到 `status=1`。
+为一个 Location 维护空间事实，把 Scene 写到 `status=11`。
 
 - **空间事实有两层真源**：Location 的平面图管布局——楼层、房间、门窗，只在这里写一次；Spot 脚本管这个 Spot 的近场物件、灯和相机。
 - **Scene 是 Spot 脚本里的一个相机**。图上的 Scene 节点只放叙事文字：时段、氛围、陈设。
@@ -124,10 +124,10 @@ MERGE (l:Location {name: '<Location名>'})
 - **整点 zone 有 Scene 占位** → 消化整点 Scene（name = Location 名）。
 - **时间窗版本**（更新设备前 / 后、有赛 / 空场）→ 同一 Spot 下多个 Scene，版本语义写在 Scene 名与字段里，不另建 Spot。
 
-对要写字段的 Scene，**先 Read [Scene.md](../../../00_init/Schema/场景美术/Scene.md)**：字段全集、类型与写法以该表为准，不凭记忆写。时段自 Event.start_time 推导。
+对要写字段的 Scene，**先 Read [Scene.md](../../../schema/场景美术/Scene.md)**：字段全集、类型与写法以该表为准，不凭记忆写。时段自 Event.start_time 推导。
 
 - **构图、光影、配色不写字段**：构图由相机数值保证（2c），光影由脚本的灯承载，配色归美术风格.md。
-- **调性 / 陈设类字段各管什么**，以 [场景美术 Schema](../../../00_init/Schema/场景美术/) 字段表的说明列为准，撰写总则见 [Schema总览.md](../../../00_init/Schema总览.md)。
+- **调性 / 陈设类字段各管什么**，以 [场景美术 Schema](../../../schema/场景美术/) 字段表的说明列为准，撰写总则见 [Schema总览.md](../../../schema/Schema总览.md)。
 - **写陈设前看规程 §9 的三条经验**：陈设里写人，成图里就有人；写招牌字，成图里就有可读的字；时段和氛围句要一致。
 
 **2c. 机位决策**（新建 Scene 时显式决定）：为每个新建 Scene 在 Spot 脚本里定一个相机——`viewpoint`（站 / 坐 / 躺）、`pos`、`look_at`、`fov`、`note`（站在哪、看什么）。机位即构图：「机位后退、家具沿墙、中下部留空」由相机数值保证。参考区间见规程 §5，越界的项是 WARN 读数，由你看图裁。
@@ -186,9 +186,9 @@ blend 与诊断图在工作目录 `.tmp/scene-bg/<loc_id>/`，每次运行重画
 
 Spot 节点与 `part_of`、`anchored_at` 归 event-stager（占位随拆拍建好）。本 skill 对 Spot 只写一个字段：`dsl_path`（见下）。画平面图时房间 `data-spot` 填 stager 建的 Spot id；还没 Spot 的房间画成占位房间，不建节点。
 
-#### Scene 写入（MERGE 节点 + realizes 边，status=1）
+#### Scene 写入（MERGE 节点 + realizes 边，status=11）
 
-字段名以 [Scene.md](../../../00_init/Schema/场景美术/Scene.md) 为准，SET 清单对照该表生成，表外不写。
+字段名以 [Scene.md](../../../schema/场景美术/Scene.md) 为准，SET 清单对照该表生成，表外不写。
 
 ```cypher
 MERGE (s:Scene {id: '<snowflake_id>'})
@@ -199,13 +199,13 @@ MATCH (s:Scene {id: '<snowflake_id>'})
 SET s.name = '<Location名-区域>',
     s.scene_type = '...', s.time_of_day = '...',
     s.vibe = '...', s.deco = '...',
-    s.status = 1;
+    s.status = 11;
 // Spot 登记 dsl_path：指向 Spot 的脚本，以 .build.py 结尾走 Blender 链；目录名与文件名都是节点 id
 MATCH (sp:Spot {id: '<spot_id>'})
 SET sp.dsl_path = '07_场景美术/<loc_id>/<spot_id>/<spot_id>.build.py';
 ```
 
-- 新建 Scene 创建即 `status = 1`（已完成，无审批）。
+- 新建 Scene 创建即 `status = 11`（到位，无审批）。
 - realizes 重建时先清后建（幂等：先 DELETE 本 Spot 到该 Scene 的 realizes，再 MERGE）。Scene 节点不删，层链由 scene-layer-designer 管理。
 - Scene 节点不持有 `dsl_path`。
 
@@ -231,13 +231,13 @@ SET sl.status = -1;
 - 脚本：`blend_run.py check` 没有 FAIL；`CHECK_LOC` 里没有出房、挡着门洞的物件；脚本里的每个相机与图上 Scene 一一对应；源 Spot 的 `dsl_path` 已登记且以 `.build.py` 结尾。
 - 3 轮自检修不好的机位逐个挂起，列进汇报。
 
-汇报写清四样：复用与新建了哪些 Scene（status=1）、哪些 zone 暂不出图、每个机位的读数结论（过，或挂起及原因）、要交给 event-design 的未归组事件（若有）；作废了哪些图层也点名。
+汇报写清四样：复用与新建了哪些 Scene（status=11）、哪些 zone 暂不出图、每个机位的读数结论（过，或挂起及原因）、要交给 event-design 的未归组事件（若有）；作废了哪些图层也点名。
 
 ## 参考文档
 
 - [平面图与登记层速查 v2](references/blend-build-v2.md) — 整条链、svg 画法、`scene_kit` 接口、开放大场景的机位与远景、外壳规则、读数表、命令、自检循环、用户已裁定、术语。开头有目录，按分诊表读那几节
 - [房间太空：补常规家具](references/furnish.md) — 判定、怎么做才快、摆放套路、按场所的标准配置
 - [家具：形制、材质、颜色跟氛围走](references/furniture.md) — 家具口径怎么定、按场所的默认、名字与部件怎么写、自检
-- [场景美术 Schema](../../../00_init/Schema/场景美术/) — Location / Spot / Scene 节点字段、anchored_at / part_of / realizes 边、scene_type 与所需图层
-- [剧情 Schema](../../../00_init/Schema/剧情/) — Event 节点、occurs_at / involved 边
-- [场景美术风格](../../../00_init/美术风格.md) — 渲染与色彩基调、提示词硬约束（风格收尾串）
+- [场景美术 Schema](../../../schema/场景美术/) — Location / Spot / Scene 节点字段、anchored_at / part_of / realizes 边、scene_type 与所需图层
+- [剧情 Schema](../../../schema/剧情/) — Event 节点、occurs_at / involved 边
+- 场景美术风格（Asset 的 `00_init/美术风格.md`） — 渲染与色彩基调、提示词硬约束（风格收尾串）

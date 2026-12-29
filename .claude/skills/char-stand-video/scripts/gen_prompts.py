@@ -12,7 +12,6 @@
 #   python -I gen_prompts.py --plan <plan.json> [--outfits <目录>] [--only <键,…>] [--dry-run] [--print]
 import argparse
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -106,15 +105,14 @@ def anchor_pose_text(c, root):
 
 
 def style_en(root):
-    """从 00_init/美术风格.md 提取英文画风句（「英文画风句」条目反引号里的内容）；取不到回落默认。"""
+    """从 <数据根>/00_init/美术风格.md 提取英文画风句（art_style.style_en，唯一口径）；取不到回落默认。"""
+    import art_style  # noqa: PLC0415  —— .claude/scripts 已在 sys.path（common._use_project_scripts）
     p = os.path.join(common.project_root(root), "00_init", "美术风格.md")
     try:
-        m = re.search(r"英文画风句[^\n]*`([^`]+)`", open(p, encoding="utf-8").read())
-        if m:
-            return m.group(1).strip()
+        s = art_style.style_en(open(p, encoding="utf-8").read())
     except OSError:
-        pass
-    return DEFAULT_STYLE
+        return DEFAULT_STYLE
+    return s or DEFAULT_STYLE
 
 
 def bgname_of(key_color):

@@ -30,7 +30,7 @@ NBHD="uv run python ${CLAUDE_SKILL_DIR}/scripts/neighborhood.py"             # �
 OUTPUT_DIR="02_剧情数据"
 ```
 
-- Schema：[Schema/剧情/](../../../00_init/Schema/剧情/)（Event/involved/occurs_at/leads_to/Info〔固有 / 事件两类〕/has_info/establishes/origin_of/Cognition/source_of/StoryArc/comprises 的唯一事实来源）；Character/Location 占位节点定义见 [Schema/角色美术/](../../../00_init/Schema/角色美术/) / [Schema/场景美术/](../../../00_init/Schema/场景美术/)。本层**只需语义正确**（字段是什么、写什么内容），字段级撰写契约（零时间措辞等）由 suggest-consumer 消费时强制。
+- Schema：[Schema/剧情/](../../../schema/剧情/)（Event/involved/occurs_at/leads_to/Info〔固有 / 事件两类〕/has_info/establishes/origin_of/Cognition/source_of/StoryArc/comprises 的唯一事实来源）；Character/Location 占位节点定义见 [Schema/角色美术/](../../../schema/角色/数据字典.md) / [Schema/场景美术/](../../../schema/场景美术/)。本层**只需语义正确**（字段是什么、写什么内容），字段级撰写契约（零时间措辞等）由 suggest-consumer 消费时强制。
 - 写 cypher 规则：[cypher_exec.py](../../scripts/cypher_exec.py) 顶部 docstring（内联值、MERGE 幂等、必须指定标签、加 LIMIT）。
 
 ## 流程总览（五步 + 故事线支线 + 盘点支线）
@@ -150,11 +150,11 @@ ORDER BY st LIMIT 20;
 
 **Info 提案（新事件默认伴随）**：
 
-- **触发自问**：提案每个新 Event 时自问「**这个事件使什么事实成立（产生了什么信息要素）**」——有则附 Info 提案并入候选批（无认知增量则不提，不硬凑）；锚点关系查询/深读中发现的隐认知、伏笔注记、背景事实同通道，不单独立题；**开篇前就已为真的背景事实建固有 Info**（挂 has_info 宿主，不建成立事件）。描述要点与 Info 的分界（散文可读 ≠ 事实已承载）与信息要素分流见 [Schema/剧情/Info.md](../../../00_init/Schema/剧情/Info.md)「散文与事实的分界」。
+- **触发自问**：提案每个新 Event 时自问「**这个事件使什么事实成立（产生了什么信息要素）**」——有则附 Info 提案并入候选批（无认知增量则不提，不硬凑）；锚点关系查询/深读中发现的隐认知、伏笔注记、背景事实同通道，不单独立题；**开篇前就已为真的背景事实建固有 Info**（挂 has_info 宿主，不建成立事件）。描述要点与 Info 的分界（散文可读 ≠ 事实已承载）与信息要素分流见 [Schema/剧情/Info.md](../../../schema/剧情/Info.md)「散文与事实的分界」。
 - **从严口径**：只立有持续叙事意义的事实（身份/关系/资源/知情面的持久变化），过程性/过渡性事实（战绩起伏/单次冲突/方案文档/邀约悬置类）默认不立，宁漏勿滥。
 - **分支纪律**：挂 condition 的分支事件**照常提 Info/产认知条目**——图是 run 无关的，有效性由跑团端按周目已选支线过滤（`tt_graph` 查询门禁：非本支的事件与锚在其上的认知，对其他支线的 run 不可见，跨支不泄漏）；运行时按玩家选择状态分流（节级 ink 的条件分流行）；洗稿车道给每条支线的事件照常出信封、写稿——所以每条支线的事件都要细化到能写；Choice 兑现事件（选项本体）仍不提——选项兑现归玩法层，不是叙事事实的成立承载。
 - **挂靠（两类、挂靠边互斥，判定测试见 Info.md「何时开始为真」）**：使之成立的动作在已建的这场戏里发生（当事人当场把事定下）→ **事件 Info**，挂 `Event ─establishes→ Info`（默认本事件，恰一个）；动作在戏外（当事人自行办妥，已建的戏只是通知对方或被发现）或那场戏不建 → 同是事件 Info，改挂 `(Character|Location) ─origin_of→ Info`（出处宿主默认自知；这条 Info 记 `start_time`——开始为真的时刻，不晚于通知那场；不拿告知 / 发现场充作成立事件）；开篇前就已为真 → **固有 Info**，挂 `(Character|Location) ─has_info→ Info`（宿主是事实的主语；title 写描述性文字、不带宿主名，如「热爱美食」；一条一事）。判据是「使之成立的动作发生在哪」，不是「使之得知」——谁在哪个事件得知归 forms。
-- **认知条目（全量）**：知晓分布由 `Character ─has_cognition→ Cognition ─about→ Info` + `Event ─forms→ Cognition` 显式承载（契约见 [Schema/剧情/Cognition.md](../../../00_init/Schema/剧情/Cognition.md)）——提案 Info 时同产**全量**知情者/偏差者认知条目草案（type 四态；所信≠事实必写偏差 title）。每条认知先问「**他是开篇前就知道，还是故事里才得知**」：故事内得知的 forms 锚在那个事件（事件 Info 的知情者必有 forms，锚不得早于事实的成立时刻——establishes 事件的 start_time 或该 Info 自己的 `start_time`；早了就是成立提前或认知推后，二选一）；开篇前就知道的标「前史」、不写 forms（只能指固有 Info）。故事内得知的再记**来路**（channel）：当事人 / 亲历 `SELF`、在场看到 `WITNESS`、有人定向说给他 `TOLD`（必写来源——source_of 指向说给他的人，转发也算）、公开内容自己看到 `REMOTE`、得知的那场戏没建 `INFERRED`（只保证不晚于锚事件）。说的版本 ≠ 事实时不另立载体，就是听者那条认知的 title。固有 Info 的宿主默认自知，不给自己建条目。封闭世界下漏建=角色被误判不知情；「参与即知情」已废止，involved 不推导知情。**认知编年史**：同一 (角色, Info) 允许先后多条并存（append-only）——态度转变产**新条目**（旧态保留，误信态与揭底态并存是常态）；描述要点里的角色意图/念头/误信有后续叙事意义的同步落 Cognition（BELIEVES+title，forms 锚来源事件），宁漏勿滥不变。
+- **认知条目（全量）**：知晓分布由 `Character ─has_cognition→ Cognition ─about→ Info` + `Event ─forms→ Cognition` 显式承载（契约见 [Schema/剧情/Cognition.md](../../../schema/剧情/Cognition.md)）——提案 Info 时同产**全量**知情者/偏差者认知条目草案（type 四态；所信≠事实必写偏差 title）。每条认知先问「**他是开篇前就知道，还是故事里才得知**」：故事内得知的 forms 锚在那个事件（事件 Info 的知情者必有 forms，锚不得早于事实的成立时刻——establishes 事件的 start_time 或该 Info 自己的 `start_time`；早了就是成立提前或认知推后，二选一）；开篇前就知道的标「前史」、不写 forms（只能指固有 Info）。故事内得知的再记**来路**（channel）：当事人 / 亲历 `SELF`、在场看到 `WITNESS`、有人定向说给他 `TOLD`（必写来源——source_of 指向说给他的人，转发也算）、公开内容自己看到 `REMOTE`、得知的那场戏没建 `INFERRED`（只保证不晚于锚事件）。说的版本 ≠ 事实时不另立载体，就是听者那条认知的 title。固有 Info 的宿主默认自知，不给自己建条目。封闭世界下漏建=角色被误判不知情；「参与即知情」已废止，involved 不推导知情。**认知编年史**：同一 (角色, Info) 允许先后多条并存（append-only）——态度转变产**新条目**（旧态保留，误信态与揭底态并存是常态）；描述要点里的角色意图/念头/误信有后续叙事意义的同步落 Cognition（BELIEVES+title，forms 锚来源事件），宁漏勿滥不变。
 - **字段纪律**：title/content 为干净事实陈述（禁备忘/推导/编号引用，占位文字允许）；knowledge_level 必填（1/2/3，下游 freshness 半衰期档位，不影响认知集投放）。
 - 存量盘点（非新事件提案）走 §6 盘点支线；换述判例见 [references/Info盘点判例.md](references/Info盘点判例.md)。
 
@@ -214,7 +214,7 @@ ORDER BY st LIMIT 20;
 
 ## 6. 盘点支线 —— 存量 Info/认知补全（纯 I 通路）
 
-**入口**：入参 `盘点范围`（章号 / 时间窗 / 全量 / 游离段）单独给出即走本支线（与 char/base 同给时仍走事件启发 §0~§4，本支线不混跑）。适用：全量盘点、按章批次盘点、主支确定后的分支段重盘、任意存量知情补全、固有 Info 的知情盘点（前史知情者与故事内得知）。模型契约见 [Schema/剧情/](../../../00_init/Schema/剧情/)；陷阱与判例见 [references/Info盘点判例.md](references/Info盘点判例.md)。
+**入口**：入参 `盘点范围`（章号 / 时间窗 / 全量 / 游离段）单独给出即走本支线（与 char/base 同给时仍走事件启发 §0~§4，本支线不混跑）。适用：全量盘点、按章批次盘点、主支确定后的分支段重盘、任意存量知情补全、固有 Info 的知情盘点（前史知情者与故事内得知）。模型契约见 [Schema/剧情/](../../../schema/剧情/)；陷阱与判例见 [references/Info盘点判例.md](references/Info盘点判例.md)。
 
 **七步**：
 
@@ -275,5 +275,5 @@ ORDER BY st LIMIT 20;
 
 ## 参考文档
 
-- [Schema/剧情/](../../../00_init/Schema/剧情/)（Event/Info〔固有 / 事件两类〕/Cognition/StoryArc/comprises）
-- Character/Location 节点定义见 [Schema/角色美术/Character.md](../../../00_init/Schema/角色美术/Character.md) / [Schema/场景美术/Location.md](../../../00_init/Schema/场景美术/Location.md)
+- [Schema/剧情/](../../../schema/剧情/)（Event/Info〔固有 / 事件两类〕/Cognition/StoryArc/comprises）
+- Character/Location 节点定义见 [数据字典 §Character](../../../schema/角色/数据字典.md#character) / [Schema/场景美术/Location.md](../../../schema/场景美术/Location.md)

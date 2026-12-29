@@ -47,7 +47,7 @@ RETURN l, sp, s, layers;
 ```
 
 - **前驱校验**：`s.status >= 1`，Scene 已由 scene-designer 设计；否则停下，提示先推进场景设计。
-- **所需图层**：按 scene_type 查映射表，以 [场景美术/边.md](../../../00_init/Schema/场景美术/边.md)「scene_type 与所需图层」为准。当前只实现 `background`：命中 floor / decor / mask 时在汇报里说明并跳过，不生成产物、不建节点。
+- **所需图层**：按 scene_type 查映射表，以 [场景美术/边.md](../../../schema/场景美术/边.md)「scene_type 与所需图层」为准。当前只实现 `background`：命中 floor / decor / mask 时在汇报里说明并跳过，不生成产物、不建节点。
 - **目标图层**：对比所需图层与已有图层，按上面的状态表定起点；缺的 layer_type 生成新 snowflake id：
   ```bash
   uv run python "${CLAUDE_SKILL_DIR}/../../scripts/snowflake_base62.py" -n <缺几个> -q
@@ -135,7 +135,7 @@ uv run python ${CLAUDE_SKILL_DIR}/../../scripts/blend_run.py i2i --loc <l.id> --
 
 ### 3. 保存结果（校验产物 → 写图 → 读回）
 
-**先读字段表**：Read [SceneLayer.md](../../../00_init/Schema/场景美术/SceneLayer.md)，字段全集以该表为准，不凭记忆写。
+**先读字段表**：Read [SceneLayer.md](../../../schema/场景美术/SceneLayer.md)，字段全集以该表为准，不凭记忆写。
 
 **先校验产物**：`background.png` 在、能打开、1536×1024。不在或打不开就不写图——图与文件系统不能漂移：
 
@@ -153,7 +153,7 @@ MATCH (s:Scene {id: '<scene_id>'}), (sl:SceneLayer {id: '<layer_id>'})
 MERGE (s)-[r:has_layer]->(sl) SET r.sync = true;
 // 写产物 + 推进 status
 MATCH (sl:SceneLayer {id: '<layer_id>'})
-SET sl.name = '<scene_name>-背景',   // ← SET 字段清单以 00_init/Schema/场景美术/SceneLayer.md 字段表为准，表外不加
+SET sl.name = '<scene_name>-背景',   // ← SET 字段清单以 schema/场景美术/SceneLayer.md 字段表为准，表外不加
     sl.prompt_path = '<PROMPT_PATH>',
     sl.image_path  = '<IMAGE_PATH>',
     sl.status = 10;                      // 图片完成即待审（直写，不经 submit）
@@ -168,6 +168,6 @@ SET sl.name = '<scene_name>-背景',   // ← SET 字段清单以 00_init/Schema
 - [scene-designer 的规程](../scene-designer/references/blend-build-v2.md) — 整条链、命令、读数表、自检循环与术语（开头有目录）
 - [家具：形制、材质、颜色跟氛围走](../scene-designer/references/furniture.md) — 出图前核对色块对照里的家具合不合这个场所
 - [模式 A：没建模的 Spot](references/mode-a.md) — 源 Spot 的 `dsl_path` 为空时的自由文本链
-- [场景美术 Schema](../../../00_init/Schema/场景美术/) — Scene / SceneLayer 字段、挂 Spot 的 dsl_path 契约、scene_type 与所需图层
+- [场景美术 Schema](../../../schema/场景美术/) — Scene / SceneLayer 字段、挂 Spot 的 dsl_path 契约、scene_type 与所需图层
 - 图片生成：[infra-image-generator](../infra-image-generator/SKILL.md)（经 `blend_run.py i2i` 调用）
-- id 锚定与 hexid：[snowflake_base62.py](../../../.claude/scripts/snowflake_base62.py)（`-x` 转换）+ [Schema总览](../../../00_init/Schema总览.md) 的 ID 规则节
+- id 锚定与 hexid：[snowflake_base62.py](../../../.claude/scripts/snowflake_base62.py)（`-x` 转换）+ [Schema总览](../../../schema/Schema总览.md) 的 ID 规则节

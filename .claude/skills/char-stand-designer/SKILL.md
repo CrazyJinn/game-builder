@@ -15,7 +15,7 @@ allowed-tools: Read, Bash, Write, Edit
 
 从 IllusDesign 拓展出不同表情、动作的单张立绘，表情和动作参考 LanguageStyle 生成。
 
-**按需变体模式**（stand_id，单个或逗号分隔列表）：只推进指定的 StandingIllustration（通常由 `section-voice-publisher` 配音判断期选绘兜底建的 `status=0` 需求占位——选绘只提需求）。**变体需求来自剧本**——选绘 LLM 在配音判断期为 say 行按台词氛围选立绘，判定池中无贴切变体时兜底建缺口（节点带 `vibe` 变体调性）；本 skill 逐个交付生成，**不做角色级批量备货、不按角色优先级（P0/P1/P2）补全数量**，避免为未被剧情引用的变体浪费出图 API。角色 priority 的变体额度（表见 [Character.md](../../../00_init/Schema/角色美术/Character.md)）是上限、不是要补到的数量。
+**按需变体模式**（stand_id，单个或逗号分隔列表）：只推进指定的 StandingIllustration（通常由 `section-voice-publisher` 配音判断期选绘兜底建的 `status=0` 需求占位——选绘只提需求）。**变体需求来自剧本**——选绘 LLM 在配音判断期为 say 行按台词氛围选立绘，判定池中无贴切变体时兜底建缺口（节点带 `vibe` 变体调性）；本 skill 逐个交付生成，**不做角色级批量备货、不按角色优先级（P0/P1/P2）补全数量**，避免为未被剧情引用的变体浪费出图 API。角色 priority 的变体额度（表见 [数据字典 §Character](../../../schema/角色/数据字典.md#character)）是上限、不是要补到的数量。
 
 - **单变体**（1 个 id）：走下方三段式（子 skill 链：char-prompt-assembler → infra-image-generator → 校验 → 写图）。
 - **批量模式**（≥2 个 id）：出图是 OfoxAI 纯 IO 等待（单张 30s~10min），串行会把整条编排链堵死——**prompt 组装仍由 LLM 逐个做（创作判断不可并发），出图/校验/写图交给 [scripts/stand_batch.py](scripts/stand_batch.py) 线程池并发**（默认 3 并发，单张超时 15min，透明不合格自动重试 2 次，先产物后写图铁律在每个 worker 内保持），见下方「批量模式流程」。
@@ -61,7 +61,7 @@ RETURN ch, illus, cos, stand
 
 ### 2. 完成任务
 
-**先读字段表**：Read [StandingIllustration.md](../../../00_init/Schema/角色美术/StandingIllustration.md)——字段全集以该表为准，不凭记忆写字段。
+**先读字段表**：Read [数据字典 §StandingIllustration](../../../schema/角色/数据字典.md#standingillustration)——字段全集以该表为准，不凭记忆写字段。
 
 推进这一个变体：
 

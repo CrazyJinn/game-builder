@@ -1,7 +1,7 @@
 ---
 name: scene-setter
 description: |
-  为已建模的 Spot 写空间脚本 `<spot>.build.py`（原生 bpy 经 scene_kit 登记——近场物件、楼梯、剪影卡、每个 Scene 的灯与相机），读数自检至多 3 轮，房间太空补常规家具，桌椅板凳的形制与材质跟场所走；写图上 Scene 的 vibe / deco / time_of_day 与 status=1、Spot 的 dsl_path，构图变了把图层置 -1。出图归 scene-layer-designer，本 skill 不出图。
+  为已建模的 Spot 写空间脚本 `<spot>.build.py`（原生 bpy 经 scene_kit 登记——近场物件、楼梯、剪影卡、每个 Scene 的灯与相机），读数自检至多 3 轮，房间太空补常规家具，桌椅板凳的形制与材质跟场所走；写图上 Scene 的 vibe / deco / time_of_day 与 status=11、Spot 的 dsl_path，构图变了把图层置 -1。出图归 scene-layer-designer，本 skill 不出图。
   不画平面图、不改布局（归 scene-planner），不建 Spot、不写 anchored_at（归 event-stager）。墙、地板、天花、门扇由平面图在 build 步自动生成，脚本里不重建。
   在需要给 Spot 建模、给已有 Spot 加 Scene、消化 status 为 0 / -1 的 Scene 占位、房间太空要补家具（轻审驳回说「空」「东西少」，或读数把「家具占画幅」判空）、家具不合这个场所要换（轻审说「椅子不对」「不像酒吧」）、按主审或驳回意见改机位与构图、灯不对（过暗 / 过曝 / 时段）、平面图改过之后对齐脚本时使用。用户只说「这间屋太空」「机位不对」「酒吧里不该是木头椅子」「给卧室加个夜晚机位」也是它。入参是 Spot 的 id / 名（兼容 Location 入参 = 该地点全部 Spot），后面可以跟一句来意或驳回意见。
 argument-hint: <spot_id 或 Spot 名（兼容 location_id / Location 名），可跟一句来意>
@@ -12,7 +12,7 @@ allowed-tools: Read, Bash, Write, Edit, AskUserQuestion
 
 # 场景陈设（Spot 粒度入口 · 脚本真源）
 
-为一个 Spot 维护空间脚本 `<spot>.build.py`，把它 realizes 的 Scene 写到 status=1。
+为一个 Spot 维护空间脚本 `<spot>.build.py`，把它 realizes 的 Scene 写到 status=11。
 
 - **脚本是这个 Spot 的陈设真源**：近场物件、楼梯、剪影卡、每个 Scene 的灯与相机。布局在 `<loc>.svg`（scene-planner 的），墙、地板、天花、门扇、建筑外观件由平面图在 build 步自动派生，脚本里不重建。
 - **机位归 Spot，Scene = 这个机位的时段 / 版本变体 = 一组灯 + 它的视觉文字**。脚本里每个 Scene 一个相机对象、一组灯；图上 Scene 的 vibe / deco / time_of_day 由你写。同 Spot 下各 Scene 通常同位，只换灯。
@@ -84,7 +84,7 @@ uv run python .claude/scripts/blend_run.py status --loc <loc_id>
 
 新 Spot 从零建模的顺序：2a 写 Scene 字段 → 2b 定家具口径、建物件 → 2c 灯与相机 → 2e 读数自检 → 2d 太空就补。已有脚本的 Spot 只走改动涉及的那几步，但 2e 每次都要跑。
 
-**2a. Scene 字段**（status 0 的占位、或字段为空的 Scene）：**先 Read [Scene.md](../../../00_init/Schema/场景美术/Scene.md)**，字段全集与写法以该表为准。时段自 Event.start_time 推导（该机位挂的拍的时段）；vibe 写这个机位在这个时段的恒定味道；deco 写要给人看的大件与小物——点名的大件 2b 必建几何，小物只写字。构图、光影、配色不写字段。写陈设前看规程 §8 的三条：陈设里写人成图里就有人；写招牌字就有可读的字；时段和氛围句要一致。
+**2a. Scene 字段**（status 0 的占位、或字段为空的 Scene）：**先 Read [Scene.md](../../../schema/场景美术/Scene.md)**，字段全集与写法以该表为准。时段自 Event.start_time 推导（该机位挂的拍的时段）；vibe 写这个机位在这个时段的恒定味道；deco 写要给人看的大件与小物——点名的大件 2b 必建几何，小物只写字。构图、光影、配色不写字段。写陈设前看规程 §8 的三条：陈设里写人成图里就有人；写招牌字就有可读的字；时段和氛围句要一致。
 
 **2b. 家具与物件**：接口、坐标、命名、摆放规矩全在规程 §2。先写一句家具口径（坐具是什么、台面是什么、主材主色——依据 Spot.description / Scene.vibe / 已有固定件），再按 [furniture.md](references/furniture.md) 选形制、[furnish.md](references/furnish.md) 配够量。只建不移动的固定大件；可移动小物写进 Scene.deco。复用已有脚本时只追加，物件没有新证据不动。
 
@@ -125,18 +125,18 @@ MERGE (sp)-[r:realizes]->(s) ON CREATE SET r.sync = false;
 MATCH (s:Scene {id: '<snowflake_id>'}) SET s.name = '...', s.scene_type = '...', s.time_of_day = '...', s.vibe = '...', s.deco = '...';
 ```
 
-#### status=1：只写读数过的机位
+#### status=11：只写读数过的机位
 
 ```cypher
 // 读数过了的 Scene（2e 里给了「过」的）：写 1；挂起的留 0，推进器下轮还会派回来
-MATCH (s:Scene) WHERE s.id IN ['<scene_id>', '<scene_id>'] SET s.status = 1;
+MATCH (s:Scene) WHERE s.id IN ['<scene_id>', '<scene_id>'] SET s.status = 11;
 ```
 
 #### Spot 登记 dsl_path
 
 ```cypher
 MATCH (sp:Spot {id: '<spot_id>'})
-SET sp.dsl_path = '07_场景美术/<loc_id>/<spot_id>/<spot_id>.build.py';
+SET sp.dsl_path = '07_场景美术/<loc_id>/<spot_id>/<spot_id>.build.py', sp.status = 11;   // Spot 写了 dsl_path 即到位
 ```
 
 Scene 节点不持有 `dsl_path`。
@@ -157,15 +157,15 @@ SET sl.status = -1;
 #### 验收
 
 - 脚本：`blend_run.py check` 没有 FAIL；`CHECK_LOC` 里没有出房、挡着门洞的物件；脚本里的每个相机与图上 Scene 一一对应；源 Spot 的 `dsl_path` 已登记且以 `.build.py` 结尾。
-- Scene：每个新建 Scene 恰好 1 条 realizes 入边；读数过的 `status=1`，挂起的 `status=0`；vibe / deco / time_of_day 非空。
+- Scene：每个新建 Scene 恰好 1 条 realizes 入边；读数过的 `status=11`，挂起的 `status=0`；vibe / deco / time_of_day 非空。
 - 3 轮自检修不好的机位逐个挂起，列进汇报。
 
-**汇报写清四样**：复用与新建了哪些 Scene（status=1）、哪些机位挂起及原因、每个机位的读数结论（过，或挂起及问题、试过什么）、作废了哪些图层；布局不对的意见回给 scene-planner 的也要点名。
+**汇报写清四样**：复用与新建了哪些 Scene（status=11）、哪些机位挂起及原因、每个机位的读数结论（过，或挂起及问题、试过什么）、作废了哪些图层；布局不对的意见回给 scene-planner 的也要点名。
 
 ## 参考
 
 - [references/build.md](references/build.md) — 脚本接口与规矩、开放大场景、读数表、命令、自检循环、平面图改后对齐、经验、用户已裁定、术语
 - [references/furnish.md](references/furnish.md) — 房间太空：判定、怎么做才快、摆放套路、按场所的标准配置
 - [references/furniture.md](references/furniture.md) — 家具口径怎么定、按场所的默认、名字与部件怎么写、自检
-- [场景美术 Schema](../../../00_init/Schema/场景美术/) — Spot / Scene 节点字段、realizes / has_layer 边
-- [场景美术风格](../../../00_init/美术风格.md) — 只为认调子；提示词不归这里
+- [场景美术 Schema](../../../schema/场景美术/) — Spot / Scene 节点字段、realizes / has_layer 边
+- 场景美术风格（Asset 的 `00_init/美术风格.md`） — 只为认调子；提示词不归这里

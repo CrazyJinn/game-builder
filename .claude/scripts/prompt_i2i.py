@@ -15,7 +15,6 @@ SceneLayer 已是 10 / 11 的机位不重写——那份提示词属于已经审
 """
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -58,11 +57,12 @@ def decor_line(open_shell=False):
 
 def style_tail() -> str:
     """风格收尾串：从 00_init/美术风格.md「提示词硬约束」节取（唯一来源，不写死）。"""
+    import art_style  # noqa: PLC0415
     art = asset_root() / "00_init" / "美术风格.md"
-    m = re.search(r"风格收尾串[^\n]*\n\s*`([^`]+)`", art.read_text(encoding="utf-8"))
-    if not m:
+    s = art_style.style_tail(art.read_text(encoding="utf-8"))
+    if not s:
         raise ValueError("美术风格.md 未找到风格收尾串（『提示词硬约束』节）")
-    return m.group(1).strip()
+    return s
 
 
 def write_prompts(loc, root=None, only=(), force=False, work=None):

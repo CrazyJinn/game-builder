@@ -1,7 +1,7 @@
 # 角色语言风格模板
 
 > 基于叙事设计中的"声音支柱"(Voice Pillar)模型，定义角色的语言行为规范。语言风格是剧本拆解时角色对话的参考基准。
-> 生成后写入 LanguageStyle 图节点——**字段清单与 speech_style 生成规范一律以 [LanguageStyle.md](../../../../../00_init/Schema/角色美术/LanguageStyle.md) 为准**，本模板只承载生成方法论。
+> 生成后写入 LanguageStyle 图节点——**字段清单与 speech_style 生成规范一律以 [数据字典 §LanguageStyle](../../../../schema/角色/数据字典.md#languagestyle) 为准**，本模板只承载生成方法论。
 
 **适用范围**：仅主角和 NPC。怪物不生成语言风格。
 

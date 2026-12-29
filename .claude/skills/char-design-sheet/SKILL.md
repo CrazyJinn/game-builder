@@ -52,7 +52,7 @@ RETURN ch, app, ds
 
 ### 2. 完成任务
 
-**先读字段表**：Read [DesignSheet.md](../../../00_init/Schema/角色美术/DesignSheet.md)——字段全集以该表为准，不凭记忆写字段。
+**先读字段表**：Read [数据字典 §DesignSheet](../../../schema/角色/数据字典.md#designsheet)——字段全集以该表为准，不凭记忆写字段。
 
 #### 常规模式（首版/重做——参考图图生图）
 

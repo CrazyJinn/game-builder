@@ -1,7 +1,7 @@
 ---
 name: suggest-consumer
 description: |
-  建议消费层——叙事事件链的 Schema 守门人：消费三类人读优先的自然语言文档（按语义解析）——**事件共识**（`*_共识.md`，纯 I 域条目）/ **事件定稿**（`*_定稿.md`，I+S 混合或纯 S 域）/ **小说对账补全**（`*_补全_草稿.md`，N 域）。逐条目对照 00_init/Schema/ 字段表契约严检（撰写契约、枚举、必填、时间格式、condition 序号换算、占位最小启动集、id 存在性、占位查重、文档内指称解析、各来源创作域红线），违例就地改写并留痕（before/after），生成 snowflake id、按模板组装建议 JSON（含 cypher，先节点后边、语句自包含、同文档指称绑定同轮生成 id），落盘同名 `_建议.json`，跑 suggest_lint 至全 PASS。I1 条目含 entity-refiner「细化：」块时一并物化（priority / 常驻地保留名占位 + at 边 / 基础固有 Info + has_info，source='entity-refiner'）。**执行确认门**：lint PASS 后必停一问，用户明确同意才直接执行写回（单事务 + 读回验证，不经 dashboard）；不同意则留 dashboard 建议弹窗人工备选通道。
+  建议消费层——叙事事件链的 Schema 守门人：消费三类人读优先的自然语言文档（按语义解析）——**事件共识**（`*_共识.md`，纯 I 域条目）/ **事件定稿**（`*_定稿.md`，I+S 混合或纯 S 域）/ **小说对账补全**（`*_补全_草稿.md`，N 域）。逐条目对照 schema/ 字段表契约严检（撰写契约、枚举、必填、时间格式、condition 序号换算、占位最小启动集、id 存在性、占位查重、文档内指称解析、各来源创作域红线），违例就地改写并留痕（before/after），生成 snowflake id、按模板组装建议 JSON（含 cypher，先节点后边、语句自包含、同文档指称绑定同轮生成 id），落盘同名 `_建议.json`，跑 suggest_lint 至全 PASS。I1 条目含 entity-refiner「细化：」块时一并物化（priority / 常驻地保留名占位 + at 边 / 基础固有 Info + has_info，source='entity-refiner'）。**执行确认门**：lint PASS 后必停一问，用户明确同意才直接执行写回（单事务 + 读回验证，不经 dashboard）；不同意则留 dashboard 建议弹窗人工备选通道。
   默认零图写入（未经明确同意绝不执行）、原则上零交互（执行确认是唯一必问；严检违例自动改写并汇报；语义两可才回头问用户）；无数量硬门控（不设上限校验，超大文档仅提示分批审阅）。
   在用户说「消费草稿」「组装建议」「严检定稿」「执行写回」或 ideator/stager/novelist 汇报指向本文档时使用。
 argument-hint: <文档路径（02_剧情数据/*_共识.md | *_定稿.md | *_补全_草稿.md）>
@@ -23,7 +23,7 @@ SUGGEST_LINT="uv run python ${CLAUDE_SKILL_DIR}/../../scripts/suggest_lint.py"  
 OUTPUT_DIR="02_剧情数据"
 ```
 
-- Schema（严检的唯一依据，**逐条目按涉及节点 Read 对应文件**，不凭记忆）：[00_init/Schema/剧情/](../../../00_init/Schema/剧情/)（Event/SubEvent/Info〔固有 / 事件两类〕/Cognition/StoryArc/Choice 与各边）、[Schema/角色美术/](../../../00_init/Schema/角色美术/)（Character）、[Schema/场景美术/](../../../00_init/Schema/场景美术/)（Location/Spot/Scene）。
+- Schema（严检的唯一依据，**逐条目按涉及节点 Read 对应文件**，不凭记忆）：[schema/剧情/](../../../schema/剧情/)（Event/SubEvent/Info〔固有 / 事件两类〕/Cognition/StoryArc/Choice 与各边）、[Schema/角色美术/](../../../schema/角色/数据字典.md)（Character）、[Schema/场景美术/](../../../schema/场景美术/)（Location/Spot/Scene）。
 - 写 cypher 规则：[cypher_exec.py](../../scripts/cypher_exec.py) 顶部 docstring（内联值、MERGE 幂等、必须指定标签、加 LIMIT）。
 
 ## 流程（六步）
@@ -63,7 +63,7 @@ OUTPUT_DIR="02_剧情数据"
 - 占位查重：新占位与图上同名/同缺口实体对照（占位与真身重名=图上两节点打架）；同缺口勿重复建占位；**保留名占位带宿主 id 后缀**——`居住地点占位·<宿主id>`/`工作地点占位·<宿主id>`（后缀=Character 雪花 id，稳定唯一不受人名重复/改名影响；同名查重照常适用，同宿主同名占位再次出现=真冲突退回）；
 - **固有 Info 宿主查重（细化块机器项）**：新固有 Info 与该 Character 既有的固有 Info（`MATCH (c {id:'…'})-[:has_info]->(i:Info) RETURN i.title LIMIT 50`）语义重复 → 报错退回（防第二套重复设定），不改写；新固有 Info 的 title 含宿主名 → 就地改写去掉宿主名（如「Tony 是理发师」→「是理发师」）；
 - **Info 查重浅验证（2026-11-20 裁定：语义判断归生成端 event-ideator，本层不做语义对照）**：新 Info 的承载事件为图上既有时，其已有 `establishes→` 其他 Info → 该 I3 条目必须带显式「不同侧面」区分标注（reason/区分点），缺 → 报错退回；新 Info title 归一化（去空白/标点）与既有 Info 完全同名 → 拦。除此之外不设任何语义判断；
-- **Cognition 机器项（认知条目，契约见 [Cognition.md](../../../00_init/Schema/剧情/Cognition.md)）**：type 枚举（KNOWS/BELIEVES/SUSPECTS/DOUBTS）；title 条件必填——所信命题 ≠ Info title 时必填、= 事实时不填（填即复述，违规改写为 null）；**认知三元不重复**（认知编年史：同一 (Character, Info) 多条并存合法，仅同 (Character, Info, forms 锚事件或「前史」) 三元重复才报错退回——现查图已有同锚条目即拦）；态度转变 = **追加新条目**（新 Cognition + has_cognition/about/forms 三边，TOLD 再加 source_of，forms 锚转变事件，旧条零改动——无任何 SET/DELETE 改写语句）；**主语换挂**（认知归属人 A→B）在新条目照建后于汇报提示「建议摘除旧主语链（dashboard 人工执行）」——删边类不进建议 JSON；**forms 可选、有口径**——指向事件 Info（有 establishes 或 origin_of）的认知必须 ≥1 条 forms；**无 forms = 前史认知**（开篇前就知道），只能指向固有 Info（挂 has_info、无 establishes、无 origin_of），指向事件 Info 却无 forms → 报错退回；**宿主不给自己建认知**（持有者同时是所指固有 Info 的宿主 → 报错退回）；**锚事件 condition**——establishes 与 forms 的锚事件挂 condition（choice 表达式分支事件）**照常放行**：图是 run 无关的，有效性由跑团端按周目已选支线过滤（跨支不泄漏——非本支锚的认知对其他支线的 run 不可见，见 [Event.md](../../../00_init/Schema/剧情/Event.md) condition 求值口径）；**不查 type×title 映射**（语义表是写作参考非门禁）；
+- **Cognition 机器项（认知条目，契约见 [Cognition.md](../../../schema/剧情/Cognition.md)）**：type 枚举（KNOWS/BELIEVES/SUSPECTS/DOUBTS）；title 条件必填——所信命题 ≠ Info title 时必填、= 事实时不填（填即复述，违规改写为 null）；**认知三元不重复**（认知编年史：同一 (Character, Info) 多条并存合法，仅同 (Character, Info, forms 锚事件或「前史」) 三元重复才报错退回——现查图已有同锚条目即拦）；态度转变 = **追加新条目**（新 Cognition + has_cognition/about/forms 三边，TOLD 再加 source_of，forms 锚转变事件，旧条零改动——无任何 SET/DELETE 改写语句）；**主语换挂**（认知归属人 A→B）在新条目照建后于汇报提示「建议摘除旧主语链（dashboard 人工执行）」——删边类不进建议 JSON；**forms 可选、有口径**——指向事件 Info（有 establishes 或 origin_of）的认知必须 ≥1 条 forms；**无 forms = 前史认知**（开篇前就知道），只能指向固有 Info（挂 has_info、无 establishes、无 origin_of），指向事件 Info 却无 forms → 报错退回；**宿主不给自己建认知**（持有者同时是所指固有 Info 的宿主 → 报错退回）；**锚事件 condition**——establishes 与 forms 的锚事件挂 condition（choice 表达式分支事件）**照常放行**：图是 run 无关的，有效性由跑团端按周目已选支线过滤（跨支不泄漏——非本支锚的认知对其他支线的 run 不可见，见 [Event.md](../../../schema/剧情/Event.md) condition 求值口径）；**不查 type×title 映射**（语义表是写作参考非门禁）；
 - **来路与来源（认知条目机器项）**：channel 枚举 SELF / WITNESS / TOLD / REMOTE / INFERRED——有 forms 的事件 Info 认知必填、前史认知不填，枚举外 → 报错退回；**TOLD 必带 source_of**（指向说给他的人，Character，≠ 持有者；缺 → 报错退回），非 TOLD 不得挂角色来源（→ 报错退回；公开内容自己看到记 REMOTE 不挂来源，有人定向转发记 TOLD）；**锚不早于成立**——forms 锚事件 start_time 早于所指事件 Info 的成立时刻（establishes 事件的 start_time，或该 Info 自己的 start_time；留空不设限）→ 报错退回，提示成立提前（改挂 establishes / 提前 start_time）或认知推后（改挂 forms）二选一；**宿主不给自己建认知**的宿主 = has_info 或 origin_of 的挂靠方；指向 origin_of 事实的认知同样必须 ≥1 条 forms；
 - 表外字段一律不写：占位 Character 只 name/vibe（细化块有 priority 则加写）、Location 只 name/description/**priority（占位恒 P3）**、Spot 只 name/kind/description、Scene 只 name/scene_type/status=0、CostumeStyle 只 name/vibe/status=0、IllusDesign 只 status=0、StandingIllustration（锚点占位，随 IllusDesign 占位同建）只 variant_label='平静'/static=1/status=0。
 
@@ -232,11 +232,11 @@ MERGE (sub)-[ap:appears_as]->(il) ON CREATE SET ap.sync=false, ap.detail='<继�
 MATCH (ch:Character {id:'<char_id>'}) MATCH (e:Event {id:'<event_id>'}) MERGE (ch)-[r:involved]->(e) ON CREATE SET r.sync=false;
 ```
 
-- 边 sync 语义：refines/outfit_for/has_costume=true（细化时级联下游）；叙事挂边与演出绑定（involved/occurs_at/establishes/origin_of/leads_to/comprises/part_of/realizes/anchored_at/appears_as/at/has_info/has_cognition/about/forms/source_of）恒 false（以 [Schema/剧情/边.md](../../../00_init/Schema/剧情/边.md) / 场景美术边文件为准）。
+- 边 sync 语义：refines/outfit_for/has_costume=true（细化时级联下游）；叙事挂边与演出绑定（involved/occurs_at/establishes/origin_of/leads_to/comprises/part_of/realizes/anchored_at/appears_as/at/has_info/has_cognition/about/forms/source_of）恒 false（以 [Schema/剧情/边.md](../../../schema/剧情/边.md) / 场景美术边文件为准）。
 - 多语句 `;`+换行分隔、逐句 `;` 结尾、先节点后边；MERGE 幂等；内联值单引号转义；不用 `$param`；不加时序边。
 
 ## 参考文档
 
-- [00_init/Schema/](../../../00_init/Schema/)（严检唯一依据：逐节点字段表 + 撰写契约正反例）
+- [schema/](../../../schema/)（严检唯一依据：逐节点字段表 + 撰写契约正反例）
 - [suggest_lint.py](../../scripts/suggest_lint.py)（语句级护栏）· [snowflake_base62.py](../../scripts/snowflake_base62.py)（id）
 - 文档来源 skill：[event-ideator](../event-ideator/SKILL.md)（共识）/ [entity-refiner](../entity-refiner/SKILL.md)（I1 细化块）/ [event-stager](../event-stager/SKILL.md)（定稿）

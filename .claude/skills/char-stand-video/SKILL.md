@@ -81,7 +81,7 @@ $PY -I "$S/batch_run.py" check
 
 ### 1. 查询目标节点状态
 
-**先读字段表**：Read [StandingVideo.md](../../../00_init/Schema/角色美术/StandingVideo.md) 与 [边.md](../../../00_init/Schema/角色美术/边.md) 的 `produces`——字段全集以表为准。
+**先读字段表**：Read [数据字典 §StandingVideo](../../../schema/角色/数据字典.md#standingvideo) 与 [边.md](../../../schema/角色/数据字典.md) 的 `produces`——字段全集以表为准。
 
 ```bash
 $PY -I "$S/graph.py" show --ids <ids> --plan .cache/char-stand-video/plan.json

@@ -70,7 +70,7 @@ MAX_GREEN_DESPILL_PCT = 0.2         # 不透明像素里「绿 > 红 + 30」的�
 PERSON_H_TOL = 0.04                 # 与同着装已批准立绘的人物高中位数相差不超过这个比例
 MIN_VARIANTS_RELATIVE = 3           # 已批准立绘至少这么多张才比中位数
 
-# ── 锚点节点约定（Schema：00_init/Schema/角色美术/StandingIllustration.md 的「锚点」一节）──
+# ── 锚点节点约定（Schema：schema/角色/约定.md 的「锚点」一节）──
 ANCHOR_VARIANT = "平静"     # 锚点的 variant_label 固定值（同名普通变体会撞：ensure 遇到先报错，先改名）
 ANCHOR_STATIC = 1           # static=1 = 这套着装的锚点；缺省 / 0 = 普通表情变体
 # 固定调性，建占位时写进节点；char-stand-designer 组提示词时原样取用，不自己推导

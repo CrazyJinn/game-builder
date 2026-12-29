@@ -11,7 +11,7 @@ allowed-tools: Read, Bash, Write, Edit
 
 # 着装设计（CostumeStyle）
 
-为角色的每个事件分析着装需求，推进 CostumeStyle 节点并绑定演出段出场形象 `appears_as` 边（SubEvent → IllusDesign，写时按事件时间拍生效形象版本；着装本体仍经 has_costume 归角色）。新建着装写入内容后即 `status=1`（已完成，无审批），直接参与下游 IllusDesign 生产。
+为角色的每个事件分析着装需求，推进 CostumeStyle 节点并绑定演出段出场形象 `appears_as` 边（SubEvent → IllusDesign，写时按事件时间拍生效形象版本；着装本体仍经 has_costume 归角色）。新建着装写入内容后即 `status=11`（到位，无审批），直接参与下游 IllusDesign 生产。
 
 ## 参数
 
@@ -58,11 +58,11 @@ ORDER BY e.id;
    - 例如：已有"职场御姐着装"，事件发生在"星耀电竞办公室" → 可复用
    - 例如：已有"职场御姐着装"，事件发生在"咖啡店约会" → 需要新着装
 3. 按着装需求分组：同一着装可覆盖的事件归为一组，每组对应一个 CostumeStyle（复用已有 or 新建）。
-4. 对需**新建**的组，生成 snowflake id 并填写内容——**先 Read [CostumeStyle.md](../../../00_init/Schema/角色美术/CostumeStyle.md)**：字段全集以该表为准，不凭记忆写字段（名称纯着装名不带角色名前缀；示例列仅参考方向非封闭枚举，允许示例外选择；标签族撰写纪律见 [Schema总览.md](../../../00_init/Schema总览.md) 属性撰写总则）。
+4. 对需**新建**的组，生成 snowflake id 并填写内容——**先 Read [数据字典 §CostumeStyle](../../../schema/角色/数据字典.md#costumestyle)**：字段全集以该表为准，不凭记忆写字段（名称纯着装名不带角色名前缀；示例列仅参考方向非封闭枚举，允许示例外选择；标签族撰写纪律见 [Schema总览.md](../../../schema/Schema总览.md) 属性撰写总则）。
 
    **内容生成规则**：
-   1. 可参考 [00_init/游戏概览.md](../../../00_init/游戏概览.md) 的世界观与核心规则（风格不违背世界观）；角色配色与气质参考 `Character.vibe`（气质调性+配色方向一体），**但不强求一致**。
-   2. 各字段的格式与取值约定（garment 合成结构、accessory_type 标签补充等）以 [CostumeStyle.md](../../../00_init/Schema/角色美术/CostumeStyle.md) 字段表说明为准，不在此复述。
+   1. 可参考 Asset 的 `00_init/游戏概览.md` 的世界观与核心规则（风格不违背世界观）；角色配色与气质参考 `Character.vibe`（气质调性+配色方向一体），**但不强求一致**。
+   2. 各字段的格式与取值约定（garment 合成结构、accessory_type 标签补充等）以 [数据字典 §CostumeStyle](../../../schema/角色/数据字典.md#costumestyle) 字段表说明为准，不在此复述。
 
 ### 3. 保存结果
 
@@ -77,13 +77,13 @@ MERGE (sub)-[r:appears_as]->(il) ON CREATE SET r.detail = '<着装语境>', r.sy
 
 该着装在生效版本下尚无 IllusDesign 时**不挂空**——留 E1 体检标红，汇报提示 `char-illus-designer` 补（传 design_sheet 聚焦版本）。复用无需审批，直接生效。
 
-#### 新建或消化占位 CostumeStyle 的事件组（MERGE 节点+边+内容，status=1 已完成）
+#### 新建或消化占位 CostumeStyle 的事件组（MERGE 节点+边+内容，status=11 已完成）
 
 **目标节点判定**：段 1 查回的 `costumes` 中该角色已有 `status=0` 占位（event-stager 建的缺口，name 即缺口决策载体）且本次着装与之对应 → **消化占位**（`<cos_id>` = 占位 id，沿用其挂边，不另建新节点）；确无对应占位 → 新建（`<cos_id>` = 新 snowflake id）。
 
 ```cypher
 MERGE (cos:CostumeStyle {id: '<cos_id=占位id或新snowflake>'})
-  ON CREATE SET cos.status = 1;
+  ON CREATE SET cos.status = 11;
 MATCH (ch:Character {id: '<char_id>'}), (cos:CostumeStyle {id: '<cos_id>'})
 MERGE (ch)-[r:has_costume]->(cos) SET r.sync = true;
 MATCH (e:Event) WHERE e.id IN ['<event_id_1>', '<event_id_2>', ...]
@@ -92,12 +92,12 @@ MATCH (e:Event) WHERE e.id IN ['<event_id_1>', '<event_id_2>', ...]
 MATCH (cos:CostumeStyle {id: '<cos_id>'})
 SET cos.name = '<纯着装名>',
     cos.<字段1> = '...', cos.<字段2> = '...',  // ← 按 Schema 字段表逐字段，缺一不可、表外不加
-    cos.status = 1;
+    cos.status = 11;
 ```
 
-**status 写入**：新建着装创建即 `status = 1`（已完成，无审批）。复用操作不涉及新节点 status。
+**status 写入**：新建着装创建即 `status = 11`（到位，无审批）。复用操作不涉及新节点 status。
 
-最后汇总：复用了哪些已有 CostumeStyle（哪些事件）、新建了哪些（status=1 已完成）。
+最后汇总：复用了哪些已有 CostumeStyle（哪些事件）、新建了哪些（status=11 已完成）。
 
 ## 参考文档
 

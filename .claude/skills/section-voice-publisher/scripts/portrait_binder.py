@@ -4,7 +4,7 @@ section-voice-publisher 配音判断期的选绘两步（3b 之前的候选、3b
   candidates  查图产候选池 JSON（每 (scene_block, who) 的可选立绘 + 兜底 IllusDesign 决策）
   apply       读 tasks JSON 的 stand 字段 → 新变体兜底建 + uses 边幂等替换
 
-设计约束（00_init/Schema/剧情/边.md uses 边）：
+设计约束（schema/剧情/边.md uses 边）：
   - 选绘范围 ⊇ 配音挑行：say 且 status∈{0,-1}，另含 status∈{10,11} 且无 uses 边的
     补选绘行（先配音、角色着装链后建的时序坑，或 hexid 迁移清边后的存量已批行，
     链就绪后回头补选绘；配音挑行 voice_bundler.collect_graph_tasks 仍只认 {0,-1}，
@@ -54,8 +54,10 @@ _EFF_CACHE = {}   # (section_id, who) → 生效 DesignSheet dict 或 None
 # ── 冷却与额度（2026-12-03 用户裁定）────────────────────────
 COOLDOWN = 2               # 同一角色在同一个场景块区间内，一个 stand 用过之后要隔几句别的 stand 才能再用
 REPEAT_FLAG = "repeat_ok"  # tasks 行上显式声明「知道会重复、仍然这么选」的字段
-VARIANT_CAP = {"P0": 15, "P1": 10, "P2": 7, "P3": 2, "P4": 1, "P5": 0}   # 每套着装表情变体上限（不含锚点）；P0 15 与 P1 10 / P2 7 为用户裁定
-CAP_UNRATED = "P2"         # 未评级 / priority 不认识的角色按这一档；表以 00_init/Schema/角色美术/Character.md 为准
+from gamebuilder import schema as _schema  # noqa: E402
+
+VARIANT_CAP = {**_schema.variant_caps(), "P5": 0}   # 每套着装表情变体上限（不含锚点）：角色/约定.md priority 表；P5 纯提及人物不出图 = 0
+CAP_UNRATED = "P2"         # 未评级 / priority 不认识的角色按这一档；表以 schema/角色/约定.md 为准
 ROWS_LIMIT = 5000          # section_rows 的 LIMIT：取满即报错——截断的行会让冷却静默失效
 
 
@@ -631,7 +633,7 @@ def build_actions(section_id: str, tasks: dict, warnings: list) -> tuple:
                 built_ids.add(sid)
                 stmts.append(
                     f"MERGE (st:StandingIllustration {{" + f"id:{_q(sid)}" + "}) "
-                    f"SET st.variant_label={_q(label)}, st.vibe={_q(vibe or None)}, st.status=0;"  # 字段清单以 00_init/Schema/角色美术/StandingIllustration.md 表为准
+                    f"SET st.variant_label={_q(label)}, st.vibe={_q(vibe or None)}, st.status=0;"  # 字段清单以 schema/角色/数据字典.md 表为准
                 )
                 stmts.append(
                     f"MATCH (i:IllusDesign {{" + f"id:{_q(p['illus_id'])}" + "}), "

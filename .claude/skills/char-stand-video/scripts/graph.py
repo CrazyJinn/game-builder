@@ -1,7 +1,7 @@
 """立绘视频的全部图读写（char-stand-video 与 standing-video-finish 共用）：查状态（含按节 / 按视频展开）、兜底建 StandingVideo 节点、
 生成后保存结果、抠像后写 frames_path、审批 / 重做（备用）、全量清单、核对。
 
-Cypher 只在这个文件里出现，字段名以 00_init/Schema/角色美术/StandingVideo.md 与 边.md 为准。
+Cypher 只在这个文件里出现，字段名以 schema/角色/数据字典.md 与 边.md 为准。
 
 用法（都从 game-builder 根跑）：
   python -I graph.py show    --ids <立绘id|节id|视频id,...> [--plan <plan.json 路径>]   只读：列出要做的立绘与它们的视频节点；
@@ -30,7 +30,12 @@ ANCHOR_STATE_TEXT = {11: "已批准", 10: "待审", 0: "待出图", -1: "待重�
 
 # 角色等级门：立绘动画只给这两个等级的角色出，未评级按 P2。门只管「生成」——已批准的照常由
 # standing-video-finish 抠像进游戏，待审的照常人审；fetch_clips 只带 prio 字段、不过滤（下游也要取到任何等级的段）
-VIDEO_PRIORITIES = ("P0", "P1")
+from pathlib import Path as _P
+
+sys.path.insert(0, str(_P(__file__).resolve().parents[4]))            # game-builder 根：gamebuilder
+from gamebuilder import schema as _schema  # noqa: E402
+
+VIDEO_PRIORITIES = _schema.video_priorities()      # 角色/约定.md priority 表「立绘动画 = 出」；推进器 pd_rules / dashboard hints 同一来源
 GATE_TEXT = "立绘动画只给 P0 / P1 的角色出，未评级按 P2"
 GATE_FIX = ("要给别的角色出，先把它的 priority 改成 P0 / P1——用项目根的 cypher_exec.py 直接 SET，"
             "不要走 dashboard 的节点编辑卡（会级联作废整条美术链）")

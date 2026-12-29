@@ -17,7 +17,7 @@ allowed-tools: Read, Bash, Write, Edit
 
 推进 VoiceDesign（角色基线音色设计）图节点：生成 instruct + 统一长句 ref_text 设计描述，合成 **3 个候选 ref（同一 instruct × 3 次随机采样，24kHz）+ 每候选 3 个情绪试听（平静/高兴/愤怒，各配不同语义文本，Qwen3 Base Voice Clone）**，交 dashboard 审批中心人工采用。
 
-**status 流转**（枚举权威见 [VoiceDesign.md](../../../00_init/Schema/声音/VoiceDesign.md)）：`0` 待设计 → `10` 候选固化（生产完成**直接待审**；由 `candidates_path` 分两态：非空=**候选待选**——dashboard 逐候选试听后「采用」（固化 `<char_id>/ref.wav` + 清理临时文件夹 + 删 candidates_path，status 保持 10）；空=单 ref 待审——通过 `11` / 驳回回 `0`）→ `11` 批准。下游配音（section-voice-publisher）要求 `11`。`1`/`2` 为历史兼容值不再写；存量 status=2 可在 dashboard 编辑器手动「提交审批」迁 10。
+**status 流转**（枚举权威见 [VoiceDesign.md](../../../schema/声音/VoiceDesign.md)）：`0` 待设计 → `10` 候选固化（生产完成**直接待审**；由 `candidates_path` 分两态：非空=**候选待选**——dashboard 逐候选试听后「采用」（固化 `<char_id>/ref.wav` + 清理临时文件夹 + 删 candidates_path，status 保持 10）；空=单 ref 待审——通过 `11` / 驳回回 `0`）→ `11` 批准。下游配音（section-voice-publisher）要求 `11`。`1`/`2` 为历史兼容值不再写；存量 status=2 可在 dashboard 编辑器手动「提交审批」迁 10。
 
 ## 参数
 
@@ -67,7 +67,7 @@ RETURN DISTINCT other, vd LIMIT 5;
 
 ### 2. 完成任务
 
-**先读字段表**：Read [VoiceDesign.md](../../../00_init/Schema/声音/VoiceDesign.md)——字段全集以该表为准，不凭记忆写字段。（生成设计描述 + 合成 ref_audio —— 先产出物）
+**先读字段表**：Read [VoiceDesign.md](../../../schema/声音/VoiceDesign.md)——字段全集以该表为准，不凭记忆写字段。（生成设计描述 + 合成 ref_audio —— 先产出物）
 
 **2a. 生成三段内容**。读 [references/template-声音设计.md](references/template-声音设计.md)（**措辞原则（Qwen 官方：简洁/具体/客观）** + 声线三要素 + 六维素材映射 + 候选与试听节 + 反模式/范例），按 [references/声线变体库.md](references/声线变体库.md)（变体频段表 + 同场避让规则）校准，生成：
 
@@ -102,7 +102,7 @@ uv run python .claude/scripts/venv_run.py qwen "${CLAUDE_SKILL_DIR}/../section-v
 
 产物落 `14_声音设计/<char_id>/candidates/`（hexid 目录）（临时文件夹，dashboard 采用后整夹删除；设计阶段不产 16k 文件）：`<角色名>_c1..c3_ref.wav`（3 候选，24kHz 原生）+ `<角色名>_cN_平静/高兴/愤怒.wav`（9 试听）+ `candidates.json`（manifest，audition 回填路径）。
 
-**校验**：`candidates.json` 存在；3 个 `_cN_ref.wav` 与 9 个 `_cN_<情绪>.wav` 各 >10KB（`ls -la '14_声音设计/<char_id>/candidates/'`）。**任一失败则停止、不写图**，报告失败原因与排查指引（env/.venv-qwen 环境 / settings.json `voice.model_dir`，见 [15_声音/README.md](../../../15_声音/README.md)）。
+**校验**：`candidates.json` 存在；3 个 `_cN_ref.wav` 与 9 个 `_cN_<情绪>.wav` 各 >10KB（`ls -la '14_声音设计/<char_id>/candidates/'`）。**任一失败则停止、不写图**，报告失败原因与排查指引（env/.venv-qwen 环境 / settings.json `voice.model_dir`，见 Asset 的 `15_声音/README.md`）。
 
 ### 3. 保存结果（后写图，节点不存在则兜底创建）
 
@@ -122,7 +122,7 @@ SET v.name = '<角色名>声音设计',
     v.status = 10;   // ← 本块与 Schema 字段表一一对应（5 字段+status 全量）；字段增减时以 Schema 为准重写
 ```
 
-> `ref_audio_path` 提前写惯例正式路径（此刻文件尚不存在，无害——下游配音门是 status=11；dashboard「采用」时固化为该路径，下游 voice_clone_runner publish 以 24k 原生直接消费，无重采样副产物）。不写 `clone_prompt_path`：Qwen3 Base clone 的 prompt 在合成时内存构建、不落盘 `.pt`，该字段为遗留兼容字段（见 [VoiceDesign.md](../../../00_init/Schema/声音/VoiceDesign.md) 废弃说明）。
+> `ref_audio_path` 提前写惯例正式路径（此刻文件尚不存在，无害——下游配音门是 status=11；dashboard「采用」时固化为该路径，下游 voice_clone_runner publish 以 24k 原生直接消费，无重采样副产物）。不写 `clone_prompt_path`：Qwen3 Base clone 的 prompt 在合成时内存构建、不落盘 `.pt`，该字段为遗留兼容字段（见 [VoiceDesign.md](../../../schema/声音/VoiceDesign.md) 废弃说明）。
 
 ### 4. 汇报
 
@@ -132,5 +132,5 @@ SET v.name = '<角色名>声音设计',
 
 - [声音设计模板](references/template-声音设计.md)——措辞原则（Qwen 官方：简洁/具体/客观，≤60 字硬约束）+ instruct 三要素组织 + 素材映射 + 反模式 + 合规短版/过度设计对照范例
 - [声线变体库](references/声线变体库.md)——变体频段表（御姐/少年/萝莉/叔音…）+ 同场角色频谱避让规则
-- 基线音色 Schema：[00_init/Schema/声音/](../../../00_init/Schema/声音/)（VoiceDesign 节点 + has_voice_design 边 + status=10 两态 + 审批门）
+- 基线音色 Schema：[schema/声音/](../../../schema/声音/)（VoiceDesign 节点 + has_voice_design 边 + status=10 两态 + 审批门）
 - 现有 instruct 范例：见模板「范例」节（陆择/顾盈/伊芙）

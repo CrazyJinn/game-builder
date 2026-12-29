@@ -95,7 +95,7 @@ RETURN cos.id AS cos, collect(DISTINCT ph.id) AS phs LIMIT 50
 
 ### 2. 完成任务
 
-**先读字段表**：Read [IllusDesign.md](../../../00_init/Schema/角色美术/IllusDesign.md)——字段全集以该表为准，不凭记忆写字段。
+**先读字段表**：Read [数据字典 §IllusDesign](../../../schema/角色/数据字典.md#illusdesign)——字段全集以该表为准，不凭记忆写字段。
 
 对每组 (ds, cos) 推进：
 
@@ -122,7 +122,7 @@ RETURN cos.id AS cos, collect(DISTINCT ph.id) AS phs LIMIT 50
 
 ### 3. 保存结果（MERGE 兜底 + 写产物 + 推进 status + 锚点占位）
 
-**显示缩放推算（display_scale）**：立绘按身高缩放显示（1.0=占满立绘层满高）。推算公式与缺失值写法以 [IllusDesign.md](../../../00_init/Schema/角色美术/IllusDesign.md) 字段表 display_scale 说明列为准（height_cm/200 四舍五入 4 位；缺失写 null，按满高显示）。身高为空（AppearanceStyle `height_cm` 没填）的着装在汇报里逐套点名——游戏里会按满高显示，提醒去 dashboard 给 AppearanceStyle 填 `height_cm`。
+**显示缩放推算（display_scale）**：立绘按身高缩放显示（1.0=占满立绘层满高）。推算公式与缺失值写法以 [数据字典 §IllusDesign](../../../schema/角色/数据字典.md#illusdesign) 字段表 display_scale 说明列为准（height_cm/200 四舍五入 4 位；缺失写 null，按满高显示）。身高为空（AppearanceStyle `height_cm` 没填）的着装在汇报里逐套点名——游戏里会按满高显示，提醒去 dashboard 给 AppearanceStyle 填 `height_cm`。
 
 对每组一次性写入（节点不存在则兜底创建；认领的占位就是在这里被补上 `produces` 边的）：
 

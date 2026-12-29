@@ -1,6 +1,6 @@
 # 角色设计图提示词模板（DesignSheet）
 
-> DesignSheet 通过**参考图图生图**方式生成：以用户提供的单张真人参考照片（路径=Character.ref_image_path 属性，`06_角色美术/<char_id>/参考图.png|jpg|jpeg`，dashboard 上传时已压缩并写属性）为外貌**基准**；AppearanceStyle 的字段是用户对照片的**手工覆盖项**——**有值的字段压过照片，没值的维度随照片**（逐字段判定，不要求全量；AppearanceStyle 默认除身高外全空，见 [AppearanceStyle.md](../../../../00_init/Schema/角色美术/AppearanceStyle.md)）。聚焦角色外貌，不涉及衣着设计；角色统一穿着深色基础衣物，衣着由后续 IllusDesign 专门处理。
+> DesignSheet 通过**参考图图生图**方式生成：以用户提供的单张真人参考照片（路径=Character.ref_image_path 属性，`06_角色美术/<char_id>/参考图.png|jpg|jpeg`，dashboard 上传时已压缩并写属性）为外貌**基准**；AppearanceStyle 的字段是用户对照片的**手工覆盖项**——**有值的字段压过照片，没值的维度随照片**（逐字段判定，不要求全量；AppearanceStyle 默认除身高外全空，见 [数据字典 §AppearanceStyle](../../../../schema/角色/数据字典.md#appearancestyle)）。聚焦角色外貌，不涉及衣着设计；角色统一穿着深色基础衣物，衣着由后续 IllusDesign 专门处理。
 >
 > **底衣措辞为固定值，勿改回贴身/背心/短裤类措辞**：OfoxAI 安全审核已收紧，「贴身背心+短裤」类底衣措辞必拒（400 safety_violations=[sexual]）；「黑色长袖压缩上衣与深色全长压缩裤」过审且压缩贴合的轮廓呈现最接近原底衣意图。**足部固定赤足光脚**（参考照片的鞋履会渗透进转绘图，足部状态显式锚定为光脚）。
 > **参考图任务段措辞为验证过的固定值**（单图按「一张」），除张数外勿改写。

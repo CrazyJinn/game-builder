@@ -127,7 +127,7 @@ cp '13_BGM/<hexid(bgm_id)>/<hexid(bgm_id)>.wav' '99_game/assets/bgm/<hexid(bgm_i
 uv run python .claude/skills/section-voice-publisher/scripts/voice_bundler.py publish --chapter '<chapter_id>'
 ```
 
-> 源路径（`image_path`/各节 `script_path`）是项目根相对，`cp`/合并时 cwd 应在项目根。立绘目标路径用 `hexid(stand_id)`（来自第 1 步 uses 边查询），与 manifest 的 portraits 键、合并后 JSON 的 `meta.requires.portraits` 三处对齐。键由 merge_sections_to_chapter.py / manifest_builder.py 经 [portrait_key.make_key](../../../99_game/tools/portrait_key.py) 同源生成。
+> 源路径（`image_path`/各节 `script_path`）是项目根相对，`cp`/合并时 cwd 应在项目根。立绘目标路径用 `hexid(stand_id)`（来自第 1 步 uses 边查询），与 manifest 的 portraits 键、合并后 JSON 的 `meta.requires.portraits` 三处对齐。键由 merge_sections_to_chapter.py / manifest_builder.py 经 portrait_key.make_key（Asset 的 `99_game/tools/portrait_key.py`） 同源生成。
 > 缺源文件（`image_path` 指向的图不存在）则**警告跳过**该资源，不中断。
 
 ### 3. 重建 manifest（--rebuild 全量图驱动）
@@ -196,11 +196,11 @@ python 99_game/tools/chapter_packs_updater.py '<stem>' \
 
 ## 参考文档
 
-- 台词.ink 方言（人读定稿）与图行投影：[script_splitter.py](../section-voice-publisher/scripts/script_splitter.py)（parse_ink——机器侧权威；方言规范见 [ink方言规范.md](../section-voice-publisher/references/ink方言规范.md)）+ [merge_sections_to_chapter.py](../../../99_game/tools/merge_sections_to_chapter.py)（graph_lines_to_doc 图行投影）
-- 节合并工具：[99_game/tools/merge_sections_to_chapter.py](../../../99_game/tools/merge_sections_to_chapter.py)（图行 → 1 章 JSON）
-- manifest 生成器：[99_game/tools/manifest_builder.py](../../../99_game/tools/manifest_builder.py)（--rebuild 全量图驱动）
-- 章资源清单更新器：[99_game/tools/chapter_packs_updater.py](../../../99_game/tools/chapter_packs_updater.py)
-- 剧本加密（Web）：[99_game/tools/encrypt_chapter.py](../../../99_game/tools/encrypt_chapter.py) ↔ 运行时 [99_game/scripts/util/ScriptCipher.gd](../../../99_game/scripts/util/ScriptCipher.gd)
-- 章包加载（运行时）：[99_game/scripts/autoload/ChapterPackLoader.gd](../../../99_game/scripts/autoload/ChapterPackLoader.gd)
-- id 锚定与 hexid：[Schema总览](../../../00_init/Schema总览.md) ID 规则节 + [snowflake_base62.py](../../../.claude/scripts/snowflake_base62.py)
-- 剧情 Schema（Chapter/Section/has_section/LineAudio）：[00_init/Schema/剧情/](../../../00_init/Schema/剧情/)
+- 台词.ink 方言（人读定稿）与图行投影：[script_splitter.py](../section-voice-publisher/scripts/script_splitter.py)（parse_ink——机器侧权威；方言规范见 [ink方言规范.md](../section-voice-publisher/references/ink方言规范.md)）+ Asset 的 `99_game/tools/merge_sections_to_chapter.py`（graph_lines_to_doc 图行投影）
+- 节合并工具：Asset 的 `99_game/tools/merge_sections_to_chapter.py`（图行 → 1 章 JSON）
+- manifest 生成器：Asset 的 `99_game/tools/manifest_builder.py`（--rebuild 全量图驱动）
+- 章资源清单更新器：Asset 的 `99_game/tools/chapter_packs_updater.py`
+- 剧本加密（Web）：Asset 的 `99_game/tools/encrypt_chapter.py` ↔ 运行时 Asset 的 `99_game/scripts/util/ScriptCipher.gd`
+- 章包加载（运行时）：Asset 的 `99_game/scripts/autoload/ChapterPackLoader.gd`
+- id 锚定与 hexid：[Schema总览](../../../schema/Schema总览.md) ID 规则节 + [snowflake_base62.py](../../../.claude/scripts/snowflake_base62.py)
+- 剧情 Schema（Chapter/Section/has_section/LineAudio）：[schema/剧情/](../../../schema/剧情/)

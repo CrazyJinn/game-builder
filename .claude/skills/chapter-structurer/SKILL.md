@@ -57,14 +57,14 @@ RETURN DISTINCT s, loc.name AS loc, count(e) AS evt_count, min(e.start_time) AS 
 ORDER BY first_evt LIMIT 50
 ```
 
-> **前驱校验**：所选 Scene 的 `s.status` 必须为 `1`（已完成）。`s.status=0/-1` 表示场景未就绪，停止并提示先推进 `scene-designer`。
+> **前驱校验**：所选 Scene 的 `s.status` 必须为 `11`（到位）。`s.status=0/-1` 表示场景未就绪，停止并提示先推进 `scene-designer`。
 
 ### 2. 完成任务（编排章节结构 + 分节规划）
 
 #### 2a. 选 Scene + 排序 + 分节规划
 
 据调用方给定的叙事范围，圈定本章事件清单（按 Event.start_time 时间序），**按叙事段落感把有序事件列表切成 K 个连续段，每段一节**——节 = 事件的有序组合。节的 Scene 序由节内事件的 `refines→SubEvent→anchored_at→Scene` 首现序推导（未细化事件提示先跑 `event-stager`；未场景化事件报缺口、提示先跑 `event-stager` 建占位）。
-- 每节各字段按 [Section.md](../../../00_init/Schema/剧情/Section.md) 字段表定（含章内序号从 0 起——职责分工与撰写纪律见 [Schema总览.md](../../../00_init/Schema总览.md) 属性撰写总则）；节的时间坐标由成员事件时间承载，不另设时间字段。
+- 每节各字段按 [Section.md](../../../schema/剧情/Section.md) 字段表定（含章内序号从 0 起——职责分工与撰写纪律见 [Schema总览.md](../../../schema/Schema总览.md) 属性撰写总则）；节的时间坐标由成员事件时间承载，不另设时间字段。
 - 分节依据是叙事段落感（一个情绪单元 / 一个叙事小目标），不是机械等分。**线性章节可只分 1 节**（K=1 合法）。
 - 节是事件时间序的**连续切片**，不交错（节 A 含事件 t0–t5，节 B 含 t6–t10）。
 - **块 id**：块 id = 所写机位的 scene_id（Scene 节点 id），无分配动作、无章内唯一性要求（跨节拍平冲突由 chapter-publisher 发布期加节序前缀解决）。
@@ -92,7 +92,7 @@ SET ch.title = '<title>',
 //    （对 K 个节循环；每个 sec_id 用 snowflake_base62.py 新生成）
 MERGE (sec:Section {id:'<sec_id>'});
 MATCH (sec:Section {id:'<sec_id>'})
-SET sec.<字段> = '...', sec.<字段> = '...',   // ← 按字段表逐字段 SET（序号/标题等），缺一不可、表外不加；字段名以 00_init/Schema/剧情/Section.md 字段表为准
+SET sec.<字段> = '...', sec.<字段> = '...',   // ← 按字段表逐字段 SET（序号/标题等），缺一不可、表外不加；字段名以 schema/剧情/Section.md 字段表为准
     sec.status = 0;    // 创建待定稿（定稿审在下游 dialoguer/dashboard）
 MATCH (ch:Chapter {id:'<chapter_id>'}), (sec:Section {id:'<sec_id>'})
 MERGE (ch)-[r:has_section]->(sec) SET r.sync = true;
@@ -109,6 +109,6 @@ MERGE (sec)-[r:includes]->(e) SET r.order = <order>, r.sync = false;
 
 ## 参考文档
 
-- 剧情 Schema：[00_init/Schema/剧情/](../../../00_init/Schema/剧情/) — Chapter/Section（定稿态）/LineAudio/has_section/produces/includes 定义、status 流转
-- 场景美术 Schema：[00_init/Schema/场景美术/](../../../00_init/Schema/场景美术/) — Scene 字段
+- 剧情 Schema：[schema/剧情/](../../../schema/剧情/) — Chapter/Section（定稿态）/LineAudio/has_section/produces/includes 定义、status 流转
+- 场景美术 Schema：[schema/场景美术/](../../../schema/场景美术/) — Scene 字段
 - 下游：[tabletop-dialoguer](../tabletop-dialoguer/SKILL.md)（结构产出即可用，按节跑团产草稿；chapter-novelist 已软删，存量见 [chapter-novelist-mark-delete](../chapter-novelist-mark-delete/SKILL.md)）

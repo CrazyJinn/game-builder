@@ -412,5 +412,5 @@ uv run python .claude/scripts/blend_run.py build,check,render --loc <loc_hexid> 
 
 - [房间太空：补常规家具](furnish.md)：判定、怎么做才快、摆放套路、按场所的标准配置
 - [家具：形制、材质、颜色跟氛围走](furniture.md)：家具口径怎么定、按场所的默认、名字与部件怎么写、自检
-- [美术风格.md](../../../../00_init/美术风格.md)：风格收尾串
-- [场景美术 Schema](../../../../00_init/Schema/场景美术/)：Location、Spot、Scene、SceneLayer
+- Asset 的 `00_init/美术风格.md`：风格收尾串
+- [场景美术 Schema](../../../../schema/场景美术/)：Location、Spot、Scene、SceneLayer

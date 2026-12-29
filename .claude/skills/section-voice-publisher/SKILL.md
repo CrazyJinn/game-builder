@@ -107,9 +107,9 @@ uv run python "${CLAUDE_SKILL_DIR}/scripts/portrait_binder.py" candidates \
 4. **选立绘（stand）**：为 tasks 里**每个**任务句选一张立绘，每句都写（`台词.ink` 演出层已与台词分离，选绘在此判定）。`uses` 边的含义是**这句台词期间角色所处的姿态**——立绘已是视频，运行时换了 stand 才播、没换就保持；所以默认相邻两句换视频，不换要有理由：
    - **按 vibe 的语义判贴切，不按标签字面**：候选池每个变体的 `vibe` 是它「表达什么」的唯一描述（情绪基调、强度、神态、身体张力）；`variant_label` 只是 2~4 字的显示名，字面相近不等于意思相近。逐个读候选的 vibe，与这句台词的氛围、强度、神态对照（判别依据：该句台词文本 + 前后对话语境 + 该角色在此刻的情绪走向），选语义最贴的；拿不准标签的意思时以 vibe 为准。**情绪贴切优先**——不为凑「不重复」选情绪不对的变体。已有变体：`"stand": "<stand_id>"`；候选含 status<11（未出图）的也可选——不阻塞配音。**选绘只提需求、建占位**（2026-12-03 用户裁定）：新变体建到 `status=0` 就完事，出图归 `char-stand-designer`。
    - **冷却**：同一角色在同一个场景块里，一个 stand 用过之后要隔两句别的 stand 才能再用（X、Y、X 违规；X、Y、Z、X 合规）。候选池每行的 `prev_stands` / `next_stands` 是同角色在本块里前后两句已定的 stand（包括不在本次待判里的），都要避开。换场景块、分支落点重新起算。`cooldown_applies` 为 false 的角色（P3 / P4 这类小池子且没有额度）不受冷却约束，直接选最贴切的。
-   - **凑不出就提新变体**：池里没有贴切又不违规的 → `"stand": {"variant_label": "<简短词，字数/词性以 Schema 为准>", "vibe": "<该变体调性一句话：情绪强度/神态/身体张力——写法纪律见 [StandingIllustration.md](../../../00_init/Schema/角色美术/StandingIllustration.md)>"}`。提之前先逐个对照同着装已有变体的 vibe：语义上已经被覆盖的（同一情绪、同一强度、同一类神态）复用已有的，不另提；新变体的 vibe 要与已有变体在语义上区分得开（情绪不同，或同情绪但强度 / 神态 / 身体张力明显不同）——**同一情绪的不同动作或强度可以提，靠换情绪凑数不行**。新变体要落在该角色的剩余额度 `budget_left` 内。variant_label 避免与候选池已有标签重复（apply 会按标签去重复用已有节点）。**候选池带 `design_sheet.notes`（形象版本改动描述）时，vibe 的发型/形象细节必须与之对齐**——剪发后角色不得写「长发拂动」「拨弄刘海遮眼」等旧形象神态。
+   - **凑不出就提新变体**：池里没有贴切又不违规的 → `"stand": {"variant_label": "<简短词，字数/词性以 Schema 为准>", "vibe": "<该变体调性一句话：情绪强度/神态/身体张力——写法纪律见 [数据字典 §StandingIllustration](../../../schema/角色/数据字典.md#standingillustration)>"}`。提之前先逐个对照同着装已有变体的 vibe：语义上已经被覆盖的（同一情绪、同一强度、同一类神态）复用已有的，不另提；新变体的 vibe 要与已有变体在语义上区分得开（情绪不同，或同情绪但强度 / 神态 / 身体张力明显不同）——**同一情绪的不同动作或强度可以提，靠换情绪凑数不行**。新变体要落在该角色的剩余额度 `budget_left` 内。variant_label 避免与候选池已有标签重复（apply 会按标签去重复用已有节点）。**候选池带 `design_sheet.notes`（形象版本改动描述）时，vibe 的发型/形象细节必须与之对齐**——剪发后角色不得写「长发拂动」「拨弄刘海遮眼」等旧形象神态。
    - **确实无解就声明**：受冷却约束、又凑不出、额度也用完的，给该行写 `"repeat_ok": true`——与同角色上一句相邻的重复，运行时保持不动；隔句的重复会重播。两种都进报告，只在确实无解时写（没构成重复的 `repeat_ok` 会被忽略并记 warning）。**hide 后同 stand 再出场也要声明**：hide 不入图，选绘看到的是相邻重复；运行时槽空过，实际会重播。
-   - **额度**：每套着装的表情变体数上限（不含平静锚点），按角色 priority 分档——P0 15 / P1 10 / P2 7 / P3 2 / P4 1，未评级按 P2（表见 [Character.md](../../../00_init/Schema/角色美术/Character.md)）。上限只在兜底建新变体时校验，不是要补到的数量。
+   - **额度**：每套着装的表情变体数上限（不含平静锚点），按角色 priority 分档——P0 15 / P1 10 / P2 7 / P3 2 / P4 1，未评级按 P2（表见 [数据字典 §Character](../../../schema/角色/数据字典.md#character)）。上限只在兜底建新变体时校验，不是要补到的数量。
    - 重配句（单句重配）先看 `prev_stands`：上轮的 stand（`current_stand`）还在冷却窗口内就不能沿用；不在窗口内、氛围也没变的可以沿用。
    - 旁白/narrate 行不选（tasks 只含 say 行）。**任何任务句不得缺 stand 字段**（3c 的 apply 会拒绝整个 tasks）。
 
@@ -208,4 +208,4 @@ status=10 的行进 dashboard 审批中心「逐句音频审」（按节分组�
 - 挑行与绑定：[voice_bundler.py](scripts/voice_bundler.py)（make_voice_key / tasks-from-graph --nodes / bind-graph）
 - 基线音色设计：[char-voice-design](../char-voice-design/SKILL.md)（VoiceDesign 生成）
 - 合并衔接：[chapter-publisher](../chapter-publisher/SKILL.md)（voice_key 随图投影进章 JSON + 补 manifest/chapter_packs）
-- 声音 Schema：[00_init/Schema/声音/](../../../00_init/Schema/声音/)（含 BgmTrack）
+- 声音 Schema：[schema/声音/](../../../schema/声音/)（含 BgmTrack）

@@ -112,18 +112,8 @@ def make_master_path(chapter_id, scene_block_id, node_id) -> str:
             f"/{to_hexid(str(node_id))}.wav")
 
 
-def split_voice_key(key: str):
-    """【legacy】旧四段键 <char>-<stem>-<block>-<行id> → 四元组（迁移前存量键反解）。
-
-    新键（hexid，不含 '-'）返回 None。仅服务 2026-10-31 迁移期的旧 wav 定位，
-    过渡期后删除。"""
-    if not key or "-" not in key:
-        return None
-    parts = (key or "").rsplit("-", 3)
-    if len(parts) != 4 or not all(p.strip() for p in parts):
-        return None
-    return tuple(parts)
-
+# 【legacy】旧四段键反解与旧母带定位：实体在 gamebuilder/ink_script.py（拆分器与 dashboard 同用），这里 re-export
+from gamebuilder.ink_script import legacy_voice_master_path as voice_master_path, split_voice_key  # noqa: E402
 
 def normalize_clone_mode(v) -> str:
     """clone_mode 归一（bind 写图 / runner 合成分支两侧共用）：
@@ -132,16 +122,6 @@ def normalize_clone_mode(v) -> str:
     变体 C 实验验证：平静 ref 的韵律迁移会压制文本语气信号）；
     None / 'icl' / 脏值一律 'icl'（ICL：ref codec + ref_text 韵律迁移，生产链缺省）。"""
     return "xvec" if str(v or "").strip().lower() == "xvec" else "icl"
-
-
-def voice_master_path(root, key: str) -> Path:
-    """【legacy】旧四段键 → 迁移前旧母带位置 15_声音/<stem>/<block>/<key>.wav。
-    新键的母带定位读图行属性 master_path（或 make_master_path 规则派生）。"""
-    t = split_voice_key(key)
-    if t is None:
-        raise ValueError(f"无法解析旧资源键：{key!r}")
-    _, stem, block, _ = t
-    return Path(root) / "15_声音" / stem / block / f"{key}.wav"
 
 
 def chapter_stem_from_path(chapter_json_path) -> str:

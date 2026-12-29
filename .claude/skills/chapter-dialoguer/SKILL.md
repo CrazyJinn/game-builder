@@ -201,6 +201,6 @@ SET sec.script_path = '<script_path>',   // 25_剧本/.../台词.ink  ← 字段
 
 ## 参考文档
 
-- 剧情 Schema：[00_init/Schema/剧情/](../../../00_init/Schema/剧情/) — Section（定稿态载体）/ Event（`status` 草稿状态、`draft_path`）/ LineAudio 逐句行/produces{order}
+- 剧情 Schema：[schema/剧情/](../../../schema/剧情/) — Section（定稿态载体）/ Event（`status` 草稿状态、`draft_path`）/ LineAudio 逐句行/produces{order}
 - 上游：[tabletop-dialoguer](../tabletop-dialoguer/SKILL.md)（按事件产跑团草稿.md——已批的事件草稿是唯一创作土壤；chapter-novelist 已软删 2026-11-20，它留下的兼容模式 2026-12-03 去除）；全图推进器 `Harness/pipeline-driver/`（推进器 `run` 或 `tabletop_runner.py run --event <id>` 重出被驳回 / 作废的事件草稿）；自检脚本 [fingerprint.py](../../scripts/fingerprint.py)（共享）
 - 下游：[section-voice-publisher](../section-voice-publisher/SKILL.md)（sc=11 已批后拆分进图 + 配音）；拆分解析器 [script_splitter.py](../section-voice-publisher/scripts/script_splitter.py)（parse_ink——机器侧权威）；方言规范 [ink方言规范.md](../section-voice-publisher/references/ink方言规范.md)（唯一出处：写 ink 前读它）

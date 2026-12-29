@@ -81,6 +81,6 @@ Write 回**同一文档**：在对应 I1 条目下追加「细化（entity-refin
 
 ## 参考文档
 
-- [Schema/角色美术/Character.md](../../../00_init/Schema/角色美术/Character.md)（priority 六级）/ [Schema/角色美术/边.md](../../../00_init/Schema/角色美术/边.md)（at 边：type 词表 + 起止哨兵）
-- [Schema/剧情/Info.md](../../../00_init/Schema/剧情/Info.md)（Info 字段表、固有 / 事件两类与标题契约、knowledge_level 枚举）/ [Schema/剧情/边.md](../../../00_init/Schema/剧情/边.md)（has_info 宿主边）
+- [数据字典 §Character](../../../schema/角色/数据字典.md#character)（priority 六级）/ [Schema/角色美术/边.md](../../../schema/角色/数据字典.md)（at 边：type 词表 + 起止哨兵）
+- [Schema/剧情/Info.md](../../../schema/剧情/Info.md)（Info 字段表、固有 / 事件两类与标题契约、knowledge_level 枚举）/ [Schema/剧情/边.md](../../../schema/剧情/边.md)（has_info 宿主边）
 - [suggest-consumer](../suggest-consumer/SKILL.md)（细化块的物化层：严检 + 建议 JSON + 执行确认门）

@@ -52,7 +52,7 @@ RETURN ch, app, voice
 
 ### 2. 完成任务
 
-**先读字段表**：Read [LanguageStyle.md](../../../00_init/Schema/角色美术/LanguageStyle.md)——**字段全集、类型与写法纪律均以该文件为准（含节点级「写法纪律」节），不凭记忆写字段**；表中没有的字段一律不写。
+**先读字段表**：Read [数据字典 §LanguageStyle](../../../schema/角色/数据字典.md#languagestyle)——**字段全集、类型与写法纪律均以该文件为准（含节点级「写法纪律」节），不凭记忆写字段**；表中没有的字段一律不写。
 
 **AppearanceStyle——只估身高**（仅本次新建节点时做；节点已存在就跳过，不估也不改）。取值顺序：
 
@@ -63,7 +63,7 @@ RETURN ch, app, voice
 
 写整数（cm）。
 
-**LanguageStyle**（怪物跳过）：按 [references/template-角色语言风格.md](references/template-角色语言风格.md) 生成，`speech_style` 的生成规范见 [LanguageStyle.md](../../../00_init/Schema/角色美术/LanguageStyle.md)。
+**LanguageStyle**（怪物跳过）：按 [references/template-角色语言风格.md](references/template-角色语言风格.md) 生成，`speech_style` 的生成规范见 [数据字典 §LanguageStyle](../../../schema/角色/数据字典.md#languagestyle)。
 
 ### 3. 保存结果（MERGE 兜底 + 写内容 + status）
 
@@ -81,21 +81,21 @@ MERGE (ch)-[r:has_appearance]->(app) SET r.sync = true;
 MATCH (app:AppearanceStyle {id: '<APP_ID>'})
 SET app.name = '<角色名外貌特征>',
     app.height_cm = <估得的整数身高；估不出就删掉这一行>,
-    app.status = 1;
+    app.status = 11;
 ```
 
 节点已存在（任何 status，含 `-1` / `0`）——只动 status 这一个键：
 
 ```cypher
 MATCH (app:AppearanceStyle {id: '<APP_ID>'})
-SET app.status = 1;
+SET app.status = 11;
 ```
 
-**写后读回验证**：`MATCH (ch:Character {id:'<char_id>'})-[r:has_appearance]->(app:AppearanceStyle) RETURN app, r.sync AS sync`——恰一行（多于一行 = 同一角色有重复外貌节点：停止并报告，不擅自删）、`sync = true`、`app.status = 1`；新建的除 `id` / `name` / `status` / `height_cm` 外没有别的属性键（逐个核对，多出任何外貌字段都是写错了，`REMOVE` 掉再读回一次）；已有的属性与推进前一致。**外貌字段为空是预期态——不补、不填。**
+**写后读回验证**：`MATCH (ch:Character {id:'<char_id>'})-[r:has_appearance]->(app:AppearanceStyle) RETURN app, r.sync AS sync`——恰一行（多于一行 = 同一角色有重复外貌节点：停止并报告，不擅自删）、`sync = true`、`app.status = 11`；新建的除 `id` / `name` / `status` / `height_cm` 外没有别的属性键（逐个核对，多出任何外貌字段都是写错了，`REMOVE` 掉再读回一次）；已有的属性与推进前一致。**外貌字段为空是预期态——不补、不填。**
 
-**LanguageStyle**（怪物跳过）：MERGE 节点 + `has_voice_style` 边（sync=true）+ 按其 Schema 字段表 SET + `status = 1`。写后按 Schema 字段表逐字段读回，核对无缺漏、无表外字段。
+**LanguageStyle**（怪物跳过）：MERGE 节点 + `has_voice_style` 边（sync=true）+ 按其 Schema 字段表 SET + `status = 11`。写后按 Schema 字段表逐字段读回，核对无缺漏、无表外字段。
 
-**status 写入**：概念节点无审批，完成即 `status = 1`。
+**status 写入**：概念节点无审批，完成即 `status = 11`。
 
 ## 汇报
 
