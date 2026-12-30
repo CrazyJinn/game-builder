@@ -2,7 +2,7 @@
 
 > 字段全集以本表为准；skill 写入前 Read 本节，不凭记忆写字段。
 
-每个 Spot 一个或多个（时段/版本变体各一 Scene）。定义子空间在某时段/版本下的视觉设定。**Scene = 源 Spot 的空间脚本（build 脚本）里的一个相机**（一个 Scene 一组灯与一个相机；脚本路径登记在源 Spot 的 `dsl_path`，见上文 Spot 节点）。纯数据节点（按 Location 粒度推导、Spot 粒度产出），创建后即 `status=1`（已完成，无审批）。Scene 字段自足承载视觉设定：vibe 氛围 + deco 陈设 + time_of_day 时段（空间定位归 Spot.description，剧情语境归 anchored_at 归组边，视觉细节归 deco/vibe；无 description 字段）。
+每个 Spot 一个或多个（时段/版本变体各一 Scene）。定义子空间在某时段/版本下的视觉设定。**Scene = 源 Spot 的空间脚本（build 脚本）里的一个相机**（一个 Scene 一组灯与一个相机；脚本路径登记在源 Spot 的 `dsl_path`，见上文 Spot 节点）。纯数据节点（按 Location 粒度推导、Spot 粒度产出），创建后即 `status=11`（已完成，无审批）。Scene 字段自足承载视觉设定：vibe 氛围 + deco 陈设 + time_of_day 时段（空间定位归 Spot.description，剧情语境归 anchored_at 归组边，视觉细节归 deco/vibe；无 description 字段）。
 
 | 字段 | 中文 | 类型 | 必填 | 说明 |
 |------|------|------|------|------|

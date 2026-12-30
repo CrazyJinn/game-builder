@@ -65,7 +65,7 @@ WHERE NOT (:DesignSheet)-[:produces]->(ph) AND ph.status = 0 AND ph.image_path I
 RETURN cos.id AS cos, collect(DISTINCT ph.id) AS phs LIMIT 50
 ```
 
-- **前驱校验按组做**：某一组 `ds.status ≠ 11`（DesignSheet 未批准）或 `cos.status ≠ 1`（着装没做完，常见的是 status=0 的着装占位）时，**这一组跳过并在汇报里说明**，其余组照常推进。不要因为一组不满足就整轮停——同一个角色常常既有还没做的着装占位、又有已经批准只差锚点图的着装。
+- **前驱校验按组做**：某一组 `ds.status ≠ 11`（DesignSheet 未批准）或 `cos.status ≠ 11`（着装没做完，常见的是 status=0 的着装占位）时，**这一组跳过并在汇报里说明**，其余组照常推进。不要因为一组不满足就整轮停——同一个角色常常既有还没做的着装占位、又有已经批准只差锚点图的着装。
 - **目标节点判定（每组）**：`illus_id` 非空 → `ILLUS_ID = illus_id`，按 status 决定推进起点。为空 → **先看占位认领**（见下），认领不到才生成新 snowflake id 作为 `ILLUS_ID` 新建。
 - **占位认领**：这个着装（cos）恰有一个占位时：
   - 传了 `design_sheet` → 只在本组 ds 就是它时认领（`ILLUS_ID = phs[0]`）；同 cos 的其他 ds 组跳过并说明「已归版本 X」。
