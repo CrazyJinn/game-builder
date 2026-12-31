@@ -4,7 +4,7 @@
 - 规范「量化门禁」的默认值表 == ink_line_rules 里的默认值
 - 规范「写法速览」里的阈值占位都是量化阈值的键，保留字一个不少
 - 工作区 Harness 洗稿器的 prompts/dialect.md 是「写法速览」的逐字节拷贝（工作区里没有 Harness 仓库时跳过）
-再加上 ink_line_rules 的行为：跑团车道的 chapter-dialoguer（ink_line_lint）与洗稿器的门禁共用它。
+再加上 ink_line_rules 的行为：命令行自检 ink_line_lint.py（本目录）与 Harness 洗稿器的门禁共用它。
 纯逻辑，不连图库、不调模型。用 uv run python -m pytest .claude/scripts/ -q 跑。
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ import ink_line_rules as rules  # noqa: E402
 
 SPEC = SKILL / "references" / "ink方言规范.md"
 WASHER_PROMPTS = REPO.parent / "Harness" / "ink-washer" / "prompts"
-LINT_DIR = REPO / ".claude" / "skills" / "chapter-dialoguer" / "scripts"
+LINT_DIR = SCRIPTS
 
 
 # ─── 规范：唯一出处，与它的实现、拷贝一致 ───
@@ -141,7 +141,7 @@ def test_sfx_and_inner_totals_and_overridable_thresholds():
 
 
 def test_line_lint_cli_runs_the_shared_rules(monkeypatch, tmp_path, capsys):
-    """chapter-dialoguer 的量化门禁调的是同一份规则：合规的 PASS；违规的逐条带行号、退出码 1；阈值可以用命令行放宽。"""
+    """命令行量化门禁 ink_line_lint 调的是同一份规则：合规的 PASS；违规的逐条带行号、退出码 1；阈值可以用命令行放宽。"""
     monkeypatch.syspath_prepend(str(LINT_DIR))
     import ink_line_lint
 

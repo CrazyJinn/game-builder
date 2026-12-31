@@ -10,7 +10,7 @@ LINT_DEFAULTS   量化规则的阈值默认值；OVERLAP_DEFAULTS 是搬运率�
 方言规范：game-builder 的 .claude/skills/section-voice-publisher/references/ink方言规范.md（本模块与 ink_parser.py 是它的机器侧权威）。
 skill 目录下的 ink_line_rules.py 是壳；工作区 Harness 的 ink-washer 直接 import 本模块，不再拷贝。
 
-量化规则（跑团车道的 chapter-dialoguer 与洗稿车道的洗稿器共用这一份；洗稿器当软门禁，只进报告）：
+量化规则（命令行自检 ink_line_lint 与 Harness 洗稿器共用这一份；洗稿器当软门禁，只进报告）：
   narr_too_long    旁白一行超过 narr_max_len 字
   narr_run         旁白连着 narr_max_run 行
   narr_gt_say      一个场景块里旁白行数多于说话行数（内心独白也算说话行）

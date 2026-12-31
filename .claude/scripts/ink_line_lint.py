@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ink_line_lint — 台词.ink 台词层量化门禁（chapter-dialoguer 段 2 自检）
+"""ink_line_lint — 台词.ink 台词层量化门禁（命令行自检；规则与洗稿器共用同一份 ink_line_rules）
 
 用法：
     python ink_line_lint.py <台词.ink> --novel <事件草稿1> [--novel <事件草稿2> …]
@@ -9,11 +9,10 @@
      内心轨与 sfx 的量。规则不在本文件：行分类与量化规则在 section-voice-publisher/scripts/ink_line_rules.py
      （工作区 Harness 的洗稿器拷贝的是同一份）；阈值的默认值是方言规范默认值表里的数，命令行参数可以覆盖；
      内心轨说话人通过 --inner <名字> 指定，缺省「陆择」
-  2. 搬运率（只属于跑团车道）：--novel 给定时，旁白+内心轨行与草稿原句连续重叠达 overlap_min_len 字的行占比 > overlap_max_ratio
+  2. 搬运率：--novel 给定草稿时，旁白+内心轨行与草稿原句连续重叠达 overlap_min_len 字的行占比 > overlap_max_ratio
      （重叠 = 该行文本与草稿任一句的最长公共子串，句按 。！？；\n 切；代述行是台词，不查）
 
---novel 可多次传（参数名是历史命名，传的是跑团草稿.md）：跑团以事件为单位（2026-12-06）之后一个节有多份草稿
-（成员事件各一份），比对源 = 这个节全部成员事件的草稿。
+--novel 可多次传（参数名是历史命名，传的是草稿 md）：一个节有多份草稿时（成员事件各一份），比对源 = 全部成员事件的草稿。
 
 只读，不改任何文件。
 """
@@ -26,7 +25,7 @@ import sys
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(_HERE.parent.parent / "section-voice-publisher" / "scripts"))
+sys.path.insert(0, str(_HERE.parent / "skills" / "section-voice-publisher" / "scripts"))
 
 import ink_line_rules as rules  # noqa: E402
 

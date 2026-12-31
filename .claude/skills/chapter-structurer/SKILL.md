@@ -15,7 +15,7 @@ allowed-tools: Read, Bash, Write
 
 剧情创作流程的**第一段**（章级）。创建/补全 Chapter 节点的编排属性 + 把本章事件清单按叙事段落**规划成 K 个节**（每节建 `Section` 节点（编排字段 + `status=0` 创建待定稿——定稿审在下游：dialoguer 产出后置 10、dashboard 批准置 11）+ `has_section` 边，节内事件用 `includes` 边统合（order=事件 time 序）；Section 是编排容器 + 定稿态载体——script_path 由 dialoguer 写，逐句行由拆分建）。**Chapter 无 status**。**不创作对话**。
 
-> 结构段只定 Scene 序 + 分节，不定分支拓扑（分支/结局拓扑由图 Choice/option 承载，tabletop-dialoguer 按事件跑团时核验——chapter-novelist 已软删 2026-11-20）。
+> 结构段只定 Scene 序 + 分节，不定分支拓扑（分支/结局拓扑由图 Choice/option 承载，洗稿器拼节时按它缝——跑团工具与 chapter-novelist 均已退役）。
 
 ## 参数
 
@@ -111,4 +111,4 @@ MERGE (sec)-[r:includes]->(e) SET r.order = <order>, r.sync = false;
 
 - 剧情 Schema：[schema/剧情/](../../../schema/剧情/) — Chapter/Section（定稿态）/LineAudio/has_section/produces/includes 定义、status 流转
 - 场景美术 Schema：[schema/场景美术/](../../../schema/场景美术/) — Scene 字段
-- 下游：[tabletop-dialoguer](../tabletop-dialoguer/SKILL.md)（结构产出即可用，按节跑团产草稿；chapter-novelist 已软删，存量见 [chapter-novelist-mark-delete](../chapter-novelist-mark-delete/SKILL.md)）
+- 下游：事件细化（event-ideator / event-stager）→ Harness 的信封工具出信封、写作 Agent 写轻小说、洗稿器洗出事件级 ink 并拼节（跑团工具已退役）；chapter-novelist 已删）

@@ -487,9 +487,9 @@ def parse_ink_text(text: str, external=None) -> dict:
 
 def ensure_no_placeholders(parsed: dict) -> None:
     """split 门禁：含 llm: 占位的定稿拒绝拆分进图（占位不产行，静默拆分会丢内容）。
-    先由 chapter-dialoguer 填充模式扩写占位，再拆分。"""
+    先补齐占位，再拆分。"""
     hints = parsed.get("llm_hints") or []
     if hints:
         where = "、".join(f"第 {ln} 行" for ln, _ in hints)
         raise ValueError(f"台词.ink 含 {len(hints)} 处 llm: 占位（{where}）——"
-                         "先由 chapter-dialoguer 填充模式扩写占位，再拆分进图")
+                         "先把 llm: 占位补齐成正式行，再拆分进图")

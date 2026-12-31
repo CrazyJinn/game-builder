@@ -26,7 +26,7 @@ allowed-tools: Read, Bash, Write, Edit
 
 ## 前置条件
 
-- 本节 `Section.status=11`（定稿已批：dialoguer 产出置 10、dashboard 批准置 11）；`-1` 作废态先重走 chapter-dialoguer 定稿；`10` 待审态等 dashboard 人工批准（含 `llm:` 占位的由 chapter-dialoguer 填充模式补齐后再审）；`0` 未定稿先走定稿链——成员事件的草稿由 Harness 推进器 / tabletop-dialoguer 另行产出、人在 dashboard 批准（`Event.status=11`）后，chapter-dialoguer 才打磨定稿。否则停止并按态提示。
+- 本节 `Section.status=11`（定稿已批：洗稿器拼节置 10、dashboard 批准置 11）；`-1` 作废态先重拼节（Harness 洗稿器 `assemble`）；`10` 待审态等 dashboard 人工批准（含 `llm:` 占位的由 chapter-dialoguer 填充模式补齐后再审）；`0` 未定稿先走定稿链——成员事件的草稿由 Harness 推进器 / tabletop-dialoguer 另行产出、人在 dashboard 批准（`Event.status=11`）后，chapter-dialoguer 才打磨定稿。否则停止并按态提示。
 - 须已组章（母带目录的章段依赖章；章无 status 起组章即结构就绪）。自由节（无所属章）不可拆分配音，先在 dashboard 组章。
 - 本节出场角色的 `VoiceDesign.status=11`（声音已批）。未就绪（无 VoiceDesign 或 status≠11）角色**警告跳过**（该角色 say 行保持 status=0 待配，运行时静默不播），提示先跑 `char-voice-design` 并审批，不阻断其他角色配音。
 
