@@ -80,9 +80,9 @@ uv run --project ../Harness python ../Harness/pipeline-driver/scripts/pipeline_d
 
 status 白名单与各标签的到位态在 `schema/` 的 status 行，代码经 `gamebuilder/schema.py` 派生，Dashboard 与 Harness 都从它取。级联在 Dashboard 的 `app/services/cascade.py`。三仓的口径必须一致。
 
-### 事件草稿有两条互斥的车道
+### 事件草稿只有洗稿一条车道
 
-洗稿车道是默认：Harness 的信封工具给事件出信封，外部写作 Agent 交轻小说，Harness 的洗稿器把轻小说洗成事件级 ink。人在 Dashboard 批准后，洗稿器再把一个节的成员事件拼成节级 `台词.ink`。跑团车道可开关：Harness 的跑团守护进程出跑团草稿，批准后由 `chapter-dialoguer` 定稿。两条车道在节定稿之后汇合，之后的拆分、配音、发布相同。
+Harness 的信封工具给事件出信封，外部写作 Agent 交轻小说，Harness 的洗稿器把轻小说洗成事件级 ink。人在 Dashboard 批准后，洗稿器再把一个节的成员事件拼成节级 `台词.ink`，之后的拆分、配音、发布相同。存量事件没有事件级 ink，含存量的节不给拼节。
 
 `台词.ink` 是人读人改的唯一定稿格式，方言规则的唯一出处是 `.claude/skills/section-voice-publisher/references/ink方言规范.md`。解析器与行规则在 `gamebuilder/ink_parser.py` 与 `ink_line_rules.py`，它们是规范的机器侧实现。改规则先改规范。
 
@@ -162,7 +162,7 @@ status 白名单与各标签的到位态在 `schema/` 的 status 行，代码经
 | 走完整条事件链；给角色追接着装或形象版本，给地点追加场景 | `event-design` agent |
 | 推进一个角色、一个地点或一个节 | Harness 推进器，`run --only char:<名>`、`scene:<名>`、`section:<id>` |
 | 建章与分节 | `chapter-structurer` |
-| 跑团、洗稿、拼节 | Harness 的工具，本仓的 skill 只是入口说明 |
+| 洗稿、拼节 | Harness 的工具，本仓的 skill 只是入口说明 |
 | 给已批准的立绘出视频，或批准后抠像装进游戏 | `char-stand-video`，`standing-video-finish` |
 | 把一章发布进运行时 | `chapter-publisher` |
 | 画平面图，写 Spot 脚本，出背景图 | `scene-planner`，`scene-setter`，`scene-designer`，`scene-layer-designer` |
